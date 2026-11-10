@@ -1,0 +1,146 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import type { Tables } from "@/lib/database.types";
+import { addMonths, formatYearMonth } from "@/lib/dates";
+import { monthActivityFraction } from "@/lib/billing";
+import { getMonthEntries } from "@/app/actions";
+import { ClientList } from "@/components/client-list";
+import { MonthCalendar } from "@/components/month-calendar";
+import { DayPanel } from "@/components/day-panel";
+
+type Entry = Tables<"time_entries">;
+type Client = Tables<"clients">;
+
+export function Dashboard({
+  initialClients,
+  initialYear,
+  initialMonth,
+  initialEntries,
+}: {
+  initialClients: Client[];
+  initialYear: number;
+  initialMonth: number;
+  initialEntries: Record<string, Entry[]>;
+}) {
+  const [clients, setClients] = useState(initialClients);
+  const [year, setYear] = useState(initialYear);
+  const [month, setMonth] = useState(initialMonth);
+  const [entriesByMonth, setEntriesByMonth] =
+    useState<Record<string, Entry[]>>(initialEntries);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [isLoadingMonth, startMonthTransition] = useTransition();
+
+  const monthKey = formatYearMonth(year, month);
+  const monthEntries = useMemo(
+    () => entriesByMonth[monthKey] ?? [],
+    [entriesByMonth, monthKey],
+  );
+
+  async function ensureMonthLoaded(y: number, m: number) {
+    const key = formatYearMonth(y, m);
+    if (entriesByMonth[key]) return;
+    const data = await getMonthEntries(y, m);
+    setEntriesByMonth((prev) => ({ ...prev, [key]: data }));
+  }
+
+  function goToMonth(y: number, m: number) {
+    setYear(y);
+    setMonth(m);
+    startMonthTransition(async () => {
+      await ensureMonthLoaded(y, m);
+    });
+  }
+
+  function handlePrevMonth() {
+    const { year: y, month: m } = addMonths(year, month, -1);
+    goToMonth(y, m);
+  }
+
+  function handleNextMonth() {
+    const { year: y, month: m } = addMonths(year, month, 1);
+    goToMonth(y, m);
+  }
+
+  function handleSelectDay(iso: string, dayYear: number, dayMonth: number) {
+    if (dayYear !== year || dayMonth !== month) {
+      goToMonth(dayYear, dayMonth);
+    }
+    setSelectedDate(iso);
+  }
+
+  function handleEntriesSaved(dateIso: string, saved: Entry[]) {
+    const key = formatYearMonth(year, month);
+    setEntriesByMonth((prev) => {
+      const current = prev[key] ?? [];
+      const withoutDay = current.filter((e) => e.entry_date !== dateIso);
+      return { ...prev, [key]: [...withoutDay, ...saved] };
+    });
+  }
+
+  function handleClientSaved(client: Client) {
+    setClients((prev) => {
+      const exists = prev.some((c) => c.id === client.id);
+      const next = exists
+        ? prev.map((c) => (c.id === client.id ? client : c))
+        : [...prev, client];
+      return next.sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
+
+  const activeClients = useMemo(
+    () => clients.filter((c) => c.is_active),
+    [clients],
+  );
+
+  const billableClients = useMemo(
+    () =>
+      activeClients.filter(
+        (c) => monthActivityFraction(c, year, month) > 0,
+      ),
+    [activeClients, year, month],
+  );
+
+  const selectedDayEntries = useMemo(
+    () =>
+      selectedDate
+        ? monthEntries.filter((e) => e.entry_date === selectedDate)
+        : [],
+    [monthEntries, selectedDate],
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <header className="mb-6 flex items-center justify-between">
+        <h1 className="text-lg font-semibold tracking-tight">Time Tracker</h1>
+      </header>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr_300px]">
+        <ClientList
+          clients={clients}
+          activeClients={billableClients}
+          monthEntries={monthEntries}
+          year={year}
+          month={month}
+          onClientSaved={handleClientSaved}
+        />
+        <MonthCalendar
+          year={year}
+          month={month}
+          entries={monthEntries}
+          selectedDate={selectedDate}
+          isLoading={isLoadingMonth}
+          onPrevMonth={handlePrevMonth}
+          onNextMonth={handleNextMonth}
+          onSelectDay={handleSelectDay}
+        />
+        <DayPanel
+          key={selectedDate ?? "none"}
+          selectedDate={selectedDate}
+          activeClients={billableClients}
+          dayEntries={selectedDayEntries}
+          onSaved={handleEntriesSaved}
+        />
+      </div>
+    </div>
+  );
+}
