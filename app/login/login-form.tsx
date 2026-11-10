@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
 
 export function LoginForm() {
   const searchParams = useSearchParams();
@@ -39,9 +40,14 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
-      <p className="text-2xl font-semibold tracking-tight">Time Tracker</p>
-      <p className="mt-2 text-sm text-muted">Sign in to log hours.</p>
-      <form onSubmit={onSubmit} className="mt-10 flex flex-col gap-4">
+      <div className="mb-10 flex items-center justify-center">
+        <svg viewBox={LOGO_VIEWBOX} className="h-8 w-auto" aria-label="Skeptic">
+          {LOGO_PATHS.map((p, i) => (
+            <path key={i} d={p.d} fill={p.fill} />
+          ))}
+        </svg>
+      </div>
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">Email</span>
           <input

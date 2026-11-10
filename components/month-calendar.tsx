@@ -83,12 +83,12 @@ export function MonthCalendar({
               }}
               className={[
                 "relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm",
-                d.inMonth ? "text-ink" : "text-muted/50",
                 isSelected
                   ? "bg-accent text-accent-ink"
-                  : isToday
-                    ? "border border-accent"
-                    : "hover:bg-bg",
+                  : [
+                      d.inMonth ? "text-ink" : "text-muted/50",
+                      isToday ? "border border-accent" : "hover:bg-bg",
+                    ].join(" "),
               ].join(" ")}
             >
               {d.day}

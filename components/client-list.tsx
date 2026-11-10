@@ -89,7 +89,7 @@ export function ClientList({
   }, [rows]);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-medium text-muted">Clients</h2>
         <button
@@ -161,7 +161,7 @@ export function ClientList({
         </p>
       ) : null}
 
-      <div className="mt-3 border-t border-line pt-3">
+      <div className="mt-auto pt-3">
         <button
           onClick={handleInvoice}
           disabled={isInvoicing || activeClients.length === 0}

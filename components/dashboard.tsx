@@ -5,6 +5,7 @@ import type { Tables } from "@/lib/database.types";
 import { addMonths, formatYearMonth } from "@/lib/dates";
 import { monthActivityFraction } from "@/lib/billing";
 import { getMonthEntries } from "@/app/actions";
+import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
 import { ClientList } from "@/components/client-list";
 import { MonthCalendar } from "@/components/month-calendar";
 import { DayPanel } from "@/components/day-panel";
@@ -111,8 +112,12 @@ export function Dashboard({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-semibold tracking-tight">Time Tracker</h1>
+      <header className="mb-6 flex items-center justify-center">
+        <svg viewBox={LOGO_VIEWBOX} className="h-7 w-auto" aria-label="Skeptic">
+          {LOGO_PATHS.map((p, i) => (
+            <path key={i} d={p.d} fill={p.fill} />
+          ))}
+        </svg>
       </header>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr_300px]">
         <ClientList

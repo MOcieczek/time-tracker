@@ -93,7 +93,7 @@ export function DayPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
       <h2 className="mb-3 text-sm font-medium">
         {formatDayHeading(selectedDate)}
       </h2>
@@ -131,15 +131,15 @@ export function DayPanel({
 
       {error ? <p className="mt-2 px-3 text-xs text-danger">{error}</p> : null}
 
-      <div className="mt-3 flex items-center gap-3 px-3">
+      <div className="mt-auto pt-3">
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="h-10 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink disabled:opacity-50"
+          className="h-10 w-full rounded-full bg-accent text-sm font-medium text-accent-ink disabled:opacity-50"
         >
           {isSaving ? "Saving…" : "Save"}
         </button>
-        {savedAt ? <span className="text-xs text-ok">Saved</span> : null}
+        {savedAt ? <p className="mt-2 px-1 text-xs text-ok">Saved</p> : null}
       </div>
     </div>
   );
