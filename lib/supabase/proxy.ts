@@ -31,6 +31,16 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const allowedEmail = process.env.ALLOWED_EMAIL;
+  if (user && allowedEmail && user.email !== allowedEmail) {
+    await supabase.auth.signOut();
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/login";
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set("error", "unauthorized");
+    return NextResponse.redirect(redirectUrl);
+  }
+
   const path = request.nextUrl.pathname;
   const isPublic =
     path === "/login" ||
