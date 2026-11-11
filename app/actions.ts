@@ -1,16 +1,24 @@
 "use server";
 
 import { createClient as createSupabaseClient } from "@/lib/supabase/server";
-import { addDaysIso, formatMonthHeading, monthBounds, todayIso } from "@/lib/dates";
+import {
+  addDaysIso,
+  formatMonthHeading,
+  localYearMonth,
+  monthBounds,
+  todayIso,
+} from "@/lib/dates";
 import {
   buildInvoiceBreakdown,
   formatMoney,
   parseHoursInput,
   parseMoneyInput,
+  sumCalendarHours,
   vatNoteFor,
 } from "@/lib/billing";
 import { SELLER } from "@/lib/company";
 import { renderInvoicePdf } from "@/lib/invoices/generate";
+import { runCalendarSync } from "@/lib/calendar-sync/run-sync";
 import type { Tables, TablesInsert } from "@/lib/database.types";
 
 export type ActionResult<T> =
@@ -102,7 +110,16 @@ export type ClientFormInput = {
   country: string;
   vatTreatment: "se_25" | "eu_reverse" | "export";
   paymentTermsDaysInput: string;
+  emailsInput: string;
+  aliasesInput: string;
 };
+
+function parseCommaList(input: string): string[] {
+  return input
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 function parseNonNegativeIntInput(input: string): number | null {
   const trimmed = input.trim();
@@ -188,6 +205,8 @@ function buildClientPayload(input: ClientFormInput): {
       country: trimmedOrNull(input.country),
       vat_treatment: input.vatTreatment,
       payment_terms_days: paymentTermsDays,
+      emails: parseCommaList(input.emailsInput),
+      aliases: parseCommaList(input.aliasesInput),
     },
   };
 }
@@ -261,6 +280,15 @@ export async function generateMonthInvoices(
   year: number,
   month: number,
 ): Promise<ActionResult<GeneratedInvoice[]>> {
+  try {
+    await runCalendarSync();
+  } catch (error) {
+    return {
+      ok: false,
+      error: `Calendar sync failed: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+
   const supabase = await createSupabaseClient();
 
   const { data: clients, error: clientsError } = await supabase
@@ -278,6 +306,27 @@ export async function generateMonthInvoices(
     .gte("entry_date", start)
     .lte("entry_date", end);
   if (entriesError) return { ok: false, error: entriesError.message };
+
+  const { data: calendarEvents, error: calendarError } = await supabase
+    .from("calendar_events")
+    .select("*")
+    .gte("occurrence_start", `${start}T00:00:00Z`)
+    .lte("occurrence_start", `${end}T23:59:59Z`)
+    .not("client_id", "is", null);
+  if (calendarError) return { ok: false, error: calendarError.message };
+
+  const isInTargetMonth = (occurrenceStart: string) => {
+    const ym = localYearMonth(new Date(occurrenceStart));
+    return ym.year === year && ym.month === month;
+  };
+
+  const calendarHoursByClient = new Map<string, number>();
+  for (const client of clients) {
+    const clientEvents = (calendarEvents ?? []).filter(
+      (e) => e.client_id === client.id && isInTargetMonth(e.occurrence_start),
+    );
+    calendarHoursByClient.set(client.id, sumCalendarHours(clientEvents));
+  }
 
   const { data: existingInvoices, error: existingError } = await supabase
     .from("invoices")
@@ -297,8 +346,16 @@ export async function generateMonthInvoices(
     const hoursThisMonth = entries
       .filter((e) => e.client_id === client.id)
       .reduce((sum, e) => sum + e.hours, 0);
+    const calendarHours = calendarHoursByClient.get(client.id) ?? 0;
 
-    const breakdown = buildInvoiceBreakdown(client, hoursThisMonth, monthLabel, year, month);
+    const breakdown = buildInvoiceBreakdown(
+      client,
+      hoursThisMonth,
+      calendarHours,
+      monthLabel,
+      year,
+      month,
+    );
     if (!existing && breakdown.totalMinor <= 0) continue;
 
     const buyer: InvoiceBuyer = {
@@ -397,4 +454,67 @@ export async function generateMonthInvoices(
   }
 
   return { ok: true, data: results };
+}
+
+export async function getMonthCalendarEvents(
+  year: number,
+  month: number,
+): Promise<Tables<"calendar_events">[]> {
+  const supabase = await createSupabaseClient();
+  const { start, end } = monthBounds(year, month);
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .select("*")
+    .gte("occurrence_start", `${start}T00:00:00Z`)
+    .lte("occurrence_start", `${end}T23:59:59Z`);
+  if (error) throw error;
+  return data.filter((e) => {
+    const ym = localYearMonth(new Date(e.occurrence_start));
+    return ym.year === year && ym.month === month;
+  });
+}
+
+export async function setCalendarEventHours(
+  id: string,
+  hours: number,
+): Promise<ActionResult<Tables<"calendar_events">>> {
+  const supabase = await createSupabaseClient();
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .update({ hours, hours_edited: true })
+    .eq("id", id)
+    .select("*")
+    .single();
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data };
+}
+
+export async function setCalendarEventClient(
+  id: string,
+  clientId: string,
+): Promise<ActionResult<Tables<"calendar_events">>> {
+  const supabase = await createSupabaseClient();
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .update({ client_id: clientId, matched_by: "manual" })
+    .eq("id", id)
+    .select("*")
+    .single();
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data };
+}
+
+export async function setCalendarEventExcluded(
+  id: string,
+  excluded: boolean,
+): Promise<ActionResult<Tables<"calendar_events">>> {
+  const supabase = await createSupabaseClient();
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .update({ excluded })
+    .eq("id", id)
+    .select("*")
+    .single();
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data };
 }

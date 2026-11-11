@@ -68,6 +68,12 @@ export function ClientForm({
   const [paymentTermsDaysInput, setPaymentTermsDaysInput] = useState(
     String(client?.payment_terms_days ?? 30),
   );
+  const [emailsInput, setEmailsInput] = useState(
+    (client?.emails ?? []).join(", "),
+  );
+  const [aliasesInput, setAliasesInput] = useState(
+    (client?.aliases ?? []).join(", "),
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -104,6 +110,8 @@ export function ClientForm({
       country,
       vatTreatment,
       paymentTermsDaysInput,
+      emailsInput,
+      aliasesInput,
     };
     const result = client
       ? await updateClientRecord(input)
@@ -245,6 +253,39 @@ export function ClientForm({
             </span>
           </label>
         ) : null}
+
+        <div className="mt-1 border-t border-line pt-3.5">
+          <h4 className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">
+            Calendar matching
+          </h4>
+          <div className="flex flex-col gap-3.5">
+            <label className={labelClass}>
+              <span className={captionClass}>Emails / domains</span>
+              <input
+                value={emailsInput}
+                onChange={(e) => setEmailsInput(e.target.value)}
+                placeholder="anna@legora.com, legora.com"
+                className={inputClass}
+              />
+              <span className={captionClass}>
+                Comma-separated. Meetings with these attendees count as this
+                client&apos;s hours.
+              </span>
+            </label>
+            <label className={labelClass}>
+              <span className={captionClass}>Title aliases</span>
+              <input
+                value={aliasesInput}
+                onChange={(e) => setAliasesInput(e.target.value)}
+                placeholder="Project Falcon"
+                className={inputClass}
+              />
+              <span className={captionClass}>
+                Other names for this client to match in event titles.
+              </span>
+            </label>
+          </div>
+        </div>
 
         <div className="mt-1 border-t border-line pt-3.5">
           <h4 className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">

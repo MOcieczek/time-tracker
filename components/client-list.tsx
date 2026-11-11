@@ -2,12 +2,18 @@
 
 import { useMemo, useState } from "react";
 import type { Tables } from "@/lib/database.types";
-import { computeClientAmountMinor, formatHours, formatMoney } from "@/lib/billing";
+import {
+  computeClientAmountMinor,
+  formatHours,
+  formatMoney,
+  sumCalendarHours,
+} from "@/lib/billing";
 import { generateMonthInvoices } from "@/app/actions";
 import { ClientForm } from "@/components/client-form";
 
 type Client = Tables<"clients">;
 type Entry = Tables<"time_entries">;
+type CalendarEvent = Tables<"calendar_events">;
 
 function downloadBase64Pdf(fileName: string, base64: string) {
   const link = document.createElement("a");
@@ -22,6 +28,7 @@ export function ClientList({
   clients,
   activeClients,
   monthEntries,
+  monthCalendarEvents,
   year,
   month,
   onClientSaved,
@@ -29,6 +36,7 @@ export function ClientList({
   clients: Client[];
   activeClients: Client[];
   monthEntries: Entry[];
+  monthCalendarEvents: CalendarEvent[];
   year: number;
   month: number;
   onClientSaved: (client: Client) => void;
@@ -71,10 +79,19 @@ export function ClientList({
     () =>
       activeClients.map((client) => {
         const hours = hoursByClient.get(client.id) ?? 0;
-        const amountMinor = computeClientAmountMinor(client, hours, year, month);
-        return { client, hours, amountMinor };
+        const calendarHours = sumCalendarHours(
+          monthCalendarEvents.filter((e) => e.client_id === client.id),
+        );
+        const amountMinor = computeClientAmountMinor(
+          client,
+          hours,
+          calendarHours,
+          year,
+          month,
+        );
+        return { client, hours: hours + calendarHours, amountMinor };
       }),
-    [activeClients, hoursByClient, year, month],
+    [activeClients, hoursByClient, monthCalendarEvents, year, month],
   );
 
   const totalsByCurrency = useMemo(() => {

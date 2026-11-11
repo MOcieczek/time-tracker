@@ -32,24 +32,73 @@ export function monthActivityFraction(
   return startDay <= 15 ? 1 : 0.5;
 }
 
+export type CalendarHoursInput = {
+  occurrence_start: string;
+  occurrence_end: string;
+  hours: number;
+  hours_edited: boolean;
+  excluded: boolean;
+};
+
+/**
+ * Non-excluded calendar hours for one client in one month, with overlapping
+ * occurrences merged to clock time once. An edited (`hours_edited`) row is a
+ * user-stated correction, not a clock-time measurement, so it's summed
+ * directly instead of being merged by interval.
+ */
+export function sumCalendarHours(events: CalendarHoursInput[]): number {
+  const active = events.filter((e) => !e.excluded);
+  const edited = active.filter((e) => e.hours_edited);
+  const measured = active.filter((e) => !e.hours_edited);
+
+  const editedTotal = edited.reduce((sum, e) => sum + e.hours, 0);
+
+  const intervals = measured
+    .map((e) => ({
+      start: new Date(e.occurrence_start).getTime(),
+      end: new Date(e.occurrence_end).getTime(),
+    }))
+    .sort((a, b) => a.start - b.start);
+
+  let mergedMs = 0;
+  let current: { start: number; end: number } | null = null;
+  for (const interval of intervals) {
+    if (!current) {
+      current = { ...interval };
+      continue;
+    }
+    if (interval.start <= current.end) {
+      current.end = Math.max(current.end, interval.end);
+    } else {
+      mergedMs += current.end - current.start;
+      current = { ...interval };
+    }
+  }
+  if (current) mergedMs += current.end - current.start;
+
+  return editedTotal + mergedMs / 3_600_000;
+}
+
 export function computeClientAmountMinor(
   client: Client,
   hoursThisMonth: number,
+  calendarHours: number,
   year: number,
   month: number,
 ): number {
   const fraction = monthActivityFraction(client, year, month);
   if (fraction === 0) return 0;
+  const totalHours = hoursThisMonth + calendarHours;
 
   switch (client.billing_model) {
     case "hourly":
-      return hourlyAmountMinor(hoursThisMonth, client.hourly_rate_minor ?? 0);
+      return hourlyAmountMinor(totalHours, client.hourly_rate_minor ?? 0);
     case "retainer":
       return Math.round((client.monthly_retainer_minor ?? 0) * fraction);
     case "retainer_plus_hours": {
       const overageHours = Math.max(
         0,
-        hoursThisMonth - (client.included_hours ?? 0),
+        totalHours - (client.included_hours ?? 0),
       );
       return (
         Math.round((client.monthly_retainer_minor ?? 0) * fraction) +
@@ -122,6 +171,7 @@ export type InvoiceBreakdown = {
 export function buildInvoiceBreakdown(
   client: Client,
   hoursThisMonth: number,
+  calendarHours: number,
   monthLabel: string,
   year: number,
   month: number,
@@ -129,6 +179,7 @@ export function buildInvoiceBreakdown(
   const lines: InvoiceLine[] = [];
   let subtotalMinor = 0;
   const fraction = monthActivityFraction(client, year, month);
+  const totalHours = hoursThisMonth + calendarHours;
 
   if (
     fraction > 0 &&
@@ -153,8 +204,8 @@ export function buildInvoiceBreakdown(
     fraction === 0
       ? 0
       : client.billing_model === "hourly"
-        ? hoursThisMonth
-        : Math.max(0, hoursThisMonth - includedHours);
+        ? totalHours
+        : Math.max(0, totalHours - includedHours);
 
   if (
     (client.billing_model === "hourly" || client.billing_model === "retainer_plus_hours") &&

@@ -2,9 +2,10 @@
 
 import { useMemo } from "react";
 import type { Tables } from "@/lib/database.types";
-import { buildMonthGrid, formatMonthHeading, todayIso } from "@/lib/dates";
+import { buildMonthGrid, formatMonthHeading, localDateIso, todayIso } from "@/lib/dates";
 
 type Entry = Tables<"time_entries">;
+type CalendarEvent = Tables<"calendar_events">;
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -12,6 +13,7 @@ export function MonthCalendar({
   year,
   month,
   entries,
+  calendarEvents,
   selectedDate,
   isLoading,
   onPrevMonth,
@@ -21,6 +23,7 @@ export function MonthCalendar({
   year: number;
   month: number;
   entries: Entry[];
+  calendarEvents: CalendarEvent[];
   selectedDate: string | null;
   isLoading: boolean;
   onPrevMonth: () => void;
@@ -35,8 +38,11 @@ export function MonthCalendar({
     for (const entry of entries) {
       if (entry.hours > 0) set.add(entry.entry_date);
     }
+    for (const event of calendarEvents) {
+      if (!event.excluded) set.add(localDateIso(new Date(event.occurrence_start)));
+    }
     return set;
-  }, [entries]);
+  }, [entries, calendarEvents]);
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">

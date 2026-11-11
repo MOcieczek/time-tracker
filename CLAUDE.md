@@ -19,3 +19,17 @@ Because of that, `ALLOWED_EMAIL` is enforced centrally in `lib/supabase/proxy.ts
   - `https://<production-domain>/auth/callback`
 - **Google Cloud Console** → APIs & Services → Credentials → OAuth 2.0 Client → Authorized redirect URIs: add only Supabase's own callback (Google never redirects to our app directly):
   - `https://<project-ref>.supabase.co/auth/v1/callback`
+
+## Calendar sync
+
+Meeting hours from the user's Google Calendar count toward client hours automatically, without touching manual time entry.
+
+- **Source**: Google Calendar's private ICS feed URL (the "secret address" under calendar settings), not OAuth. Fetched server-side only, via `GOOGLE_CALENDAR_ICS_URL` (never exposed to the client or logged). `MY_EMAILS` lists the user's own addresses, excluded from attendee matching. `SUPABASE_SERVICE_ROLE_KEY` lets sync run with no logged-in session (cron, pre-invoice); the single user's id is resolved via `ALLOWED_EMAIL`. `CRON_SECRET` authorizes Vercel's own scheduled requests to the sync route.
+- **Matching order**, tried per occurrence:
+  1. **Email** — an attendee or organizer address exactly matches a client's `emails` entry, or its domain matches a bare-domain entry (generic providers like gmail.com/outlook.com are skipped for domain matching; exact emails still count).
+  2. **Title** — the client's name or an `aliases` entry appears as a whole-word match in the event title.
+  3. More than one client matches either way → left unassigned ("ambiguous") for manual picking, never guessed.
+- **Skipped entirely** (not stored): all-day events, cancelled events, events the user declined, and events matching no client.
+- **Manual overrides stick across resync**: once a user assigns a client to an event (`matched_by = 'manual'`) or edits its hours (`hours_edited = true`), sync never overwrites that field again. `excluded = true` ("not this client") hides an event from the UI and protects it from being re-matched or deleted on resync.
+- **Scheduling**: a daily Vercel Cron job (`vercel.ts`, Hobby plan caps cron at once/day) plus an automatic resync at the start of every `generateMonthInvoices` call — there's no manual "Sync" button, so invoices always reflect the latest calendar hours regardless of when the cron last ran.
+- **Calendar hours never enter `time_entries`.** They're stored separately in `calendar_events` and added to manual hours only at read/billing time (`sumCalendarHours` in `lib/billing.ts`), with overlapping occurrences for the same client merged to clock time once.

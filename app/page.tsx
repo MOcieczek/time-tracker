@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getClients, getMonthEntries } from "@/app/actions";
+import { getClients, getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
 import { currentYearMonth, formatYearMonth } from "@/lib/dates";
 import { Dashboard } from "@/components/dashboard";
 import { redirect } from "next/navigation";
@@ -14,9 +14,10 @@ export default async function HomePage() {
   }
 
   const { year, month } = currentYearMonth();
-  const [clients, entries] = await Promise.all([
+  const [clients, entries, calendarEvents] = await Promise.all([
     getClients(),
     getMonthEntries(year, month),
+    getMonthCalendarEvents(year, month),
   ]);
 
   return (
@@ -25,6 +26,7 @@ export default async function HomePage() {
       initialYear={year}
       initialMonth={month}
       initialEntries={{ [formatYearMonth(year, month)]: entries }}
+      initialCalendarEvents={{ [formatYearMonth(year, month)]: calendarEvents }}
     />
   );
 }

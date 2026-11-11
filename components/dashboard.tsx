@@ -2,9 +2,9 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { Tables } from "@/lib/database.types";
-import { addMonths, formatYearMonth } from "@/lib/dates";
+import { addMonths, formatYearMonth, localDateIso, localYearMonth } from "@/lib/dates";
 import { monthActivityFraction } from "@/lib/billing";
-import { getMonthEntries } from "@/app/actions";
+import { getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
 import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
 import { ClientList } from "@/components/client-list";
 import { MonthCalendar } from "@/components/month-calendar";
@@ -12,23 +12,28 @@ import { DayPanel } from "@/components/day-panel";
 
 type Entry = Tables<"time_entries">;
 type Client = Tables<"clients">;
+type CalendarEvent = Tables<"calendar_events">;
 
 export function Dashboard({
   initialClients,
   initialYear,
   initialMonth,
   initialEntries,
+  initialCalendarEvents,
 }: {
   initialClients: Client[];
   initialYear: number;
   initialMonth: number;
   initialEntries: Record<string, Entry[]>;
+  initialCalendarEvents: Record<string, CalendarEvent[]>;
 }) {
   const [clients, setClients] = useState(initialClients);
   const [year, setYear] = useState(initialYear);
   const [month, setMonth] = useState(initialMonth);
   const [entriesByMonth, setEntriesByMonth] =
     useState<Record<string, Entry[]>>(initialEntries);
+  const [calendarEventsByMonth, setCalendarEventsByMonth] =
+    useState<Record<string, CalendarEvent[]>>(initialCalendarEvents);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [isLoadingMonth, startMonthTransition] = useTransition();
 
@@ -37,12 +42,21 @@ export function Dashboard({
     () => entriesByMonth[monthKey] ?? [],
     [entriesByMonth, monthKey],
   );
+  const monthCalendarEvents = useMemo(
+    () => calendarEventsByMonth[monthKey] ?? [],
+    [calendarEventsByMonth, monthKey],
+  );
 
   async function ensureMonthLoaded(y: number, m: number) {
     const key = formatYearMonth(y, m);
-    if (entriesByMonth[key]) return;
-    const data = await getMonthEntries(y, m);
-    setEntriesByMonth((prev) => ({ ...prev, [key]: data }));
+    if (!entriesByMonth[key]) {
+      const data = await getMonthEntries(y, m);
+      setEntriesByMonth((prev) => ({ ...prev, [key]: data }));
+    }
+    if (!calendarEventsByMonth[key]) {
+      const events = await getMonthCalendarEvents(y, m);
+      setCalendarEventsByMonth((prev) => ({ ...prev, [key]: events }));
+    }
   }
 
   function goToMonth(y: number, m: number) {
@@ -79,6 +93,16 @@ export function Dashboard({
     });
   }
 
+  function handleCalendarEventUpdated(updated: CalendarEvent) {
+    const { year: y, month: m } = localYearMonth(new Date(updated.occurrence_start));
+    const key = formatYearMonth(y, m);
+    setCalendarEventsByMonth((prev) => {
+      const current = prev[key] ?? [];
+      const withoutEvent = current.filter((e) => e.id !== updated.id);
+      return { ...prev, [key]: [...withoutEvent, updated] };
+    });
+  }
+
   function handleClientSaved(client: Client) {
     setClients((prev) => {
       const exists = prev.some((c) => c.id === client.id);
@@ -110,6 +134,16 @@ export function Dashboard({
     [monthEntries, selectedDate],
   );
 
+  const selectedDayCalendarEvents = useMemo(
+    () =>
+      selectedDate
+        ? monthCalendarEvents.filter(
+            (e) => localDateIso(new Date(e.occurrence_start)) === selectedDate,
+          )
+        : [],
+    [monthCalendarEvents, selectedDate],
+  );
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6 flex items-center justify-center">
@@ -124,6 +158,7 @@ export function Dashboard({
           clients={clients}
           activeClients={billableClients}
           monthEntries={monthEntries}
+          monthCalendarEvents={monthCalendarEvents}
           year={year}
           month={month}
           onClientSaved={handleClientSaved}
@@ -132,6 +167,7 @@ export function Dashboard({
           year={year}
           month={month}
           entries={monthEntries}
+          calendarEvents={monthCalendarEvents}
           selectedDate={selectedDate}
           isLoading={isLoadingMonth}
           onPrevMonth={handlePrevMonth}
@@ -143,7 +179,9 @@ export function Dashboard({
           selectedDate={selectedDate}
           activeClients={billableClients}
           dayEntries={selectedDayEntries}
+          dayCalendarEvents={selectedDayCalendarEvents}
           onSaved={handleEntriesSaved}
+          onCalendarEventUpdated={handleCalendarEventUpdated}
         />
       </div>
     </div>
