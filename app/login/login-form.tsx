@@ -11,6 +11,7 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,16 +30,23 @@ export function LoginForm() {
 
   async function onGoogleSignIn() {
     setIsGoogleLoading(true);
+    setGoogleError(null);
     const supabase = createClient();
     const origin = window.location.origin;
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
     if (error) {
+      console.error("Google sign-in failed:", error);
+      setGoogleError(error.message);
       setIsGoogleLoading(false);
+      return;
+    }
+    if (data?.url) {
+      window.location.assign(data.url);
     }
   }
 
@@ -105,6 +113,9 @@ export function LoginForm() {
         </svg>
         {isGoogleLoading ? "Redirecting…" : "Continue with Google"}
       </button>
+      {googleError ? (
+        <p className="mt-2 text-center text-sm text-danger">{googleError}</p>
+      ) : null}
     </div>
   );
 }
