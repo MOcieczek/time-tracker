@@ -76,10 +76,19 @@ export function DayPanel({
     if (result.ok) onCalendarEventUpdated(result.data);
   }
 
-  const total = activeClients.reduce((sum, client) => {
+  const manualTotal = activeClients.reduce((sum, client) => {
     const value = Number.parseFloat(inputs[client.id] ?? "");
     return sum + (Number.isFinite(value) ? value : 0);
   }, 0);
+
+  const calendarTotal = dayCalendarEvents.reduce((sum, event) => {
+    if (event.client_id === null || event.excluded) return sum;
+    const raw = eventHoursInputs[event.id] ?? String(event.hours);
+    const value = Number.parseFloat(raw);
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+
+  const total = manualTotal + calendarTotal;
 
   const unassignedEvents = dayCalendarEvents.filter(
     (e) => e.client_id === null && !e.excluded,
