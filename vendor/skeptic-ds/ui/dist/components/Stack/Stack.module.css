@@ -1,0 +1,31 @@
+.Stack {
+  display: flex;
+}
+
+.Stack[data-direction="row"] { flex-direction: row; }
+.Stack[data-direction="column"] { flex-direction: column; }
+
+.Stack[data-wrap] { flex-wrap: wrap; }
+
+.Stack[data-gap="0"] { gap: var(--sk-space-0); }
+.Stack[data-gap="1"] { gap: var(--sk-space-1); }
+.Stack[data-gap="2"] { gap: var(--sk-space-2); }
+.Stack[data-gap="3"] { gap: var(--sk-space-3); }
+.Stack[data-gap="4"] { gap: var(--sk-space-4); }
+.Stack[data-gap="5"] { gap: var(--sk-space-5); }
+.Stack[data-gap="6"] { gap: var(--sk-space-6); }
+.Stack[data-gap="7"] { gap: var(--sk-space-7); }
+.Stack[data-gap="8"] { gap: var(--sk-space-8); }
+
+.Stack[data-align="start"] { align-items: flex-start; }
+.Stack[data-align="center"] { align-items: center; }
+.Stack[data-align="end"] { align-items: flex-end; }
+.Stack[data-align="stretch"] { align-items: stretch; }
+.Stack[data-align="baseline"] { align-items: baseline; }
+
+.Stack[data-justify="start"] { justify-content: flex-start; }
+.Stack[data-justify="center"] { justify-content: center; }
+.Stack[data-justify="end"] { justify-content: flex-end; }
+.Stack[data-justify="between"] { justify-content: space-between; }
+.Stack[data-justify="around"] { justify-content: space-around; }
+.Stack[data-justify="evenly"] { justify-content: space-evenly; }

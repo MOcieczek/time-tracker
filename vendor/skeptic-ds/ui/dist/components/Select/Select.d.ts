@@ -1,0 +1,34 @@
+import * as React from "react";
+import { Select as BaseSelect } from "@base-ui/react/select";
+export type SelectRootProps<Value = unknown, Multiple extends boolean | undefined = false> = React.ComponentProps<typeof BaseSelect.Root<Value, Multiple>>;
+export type SelectTriggerProps = React.ComponentProps<typeof BaseSelect.Trigger>;
+export type SelectValueProps = React.ComponentProps<typeof BaseSelect.Value>;
+export type SelectIconProps = React.ComponentProps<typeof BaseSelect.Icon>;
+export type SelectPortalProps = React.ComponentProps<typeof BaseSelect.Portal>;
+export type SelectPositionerProps = React.ComponentProps<typeof BaseSelect.Positioner>;
+export type SelectPopupProps = React.ComponentProps<typeof BaseSelect.Popup>;
+export type SelectListProps = React.ComponentProps<typeof BaseSelect.List>;
+export type SelectItemProps = React.ComponentProps<typeof BaseSelect.Item>;
+export type SelectItemTextProps = React.ComponentProps<typeof BaseSelect.ItemText>;
+export type SelectItemIndicatorProps = React.ComponentProps<typeof BaseSelect.ItemIndicator>;
+export type SelectGroupProps = React.ComponentProps<typeof BaseSelect.Group>;
+export type SelectGroupLabelProps = React.ComponentProps<typeof BaseSelect.GroupLabel>;
+declare function SelectRoot<Value = unknown, Multiple extends boolean | undefined = false>(props: SelectRootProps<Value, Multiple>): React.JSX.Element;
+declare function SelectPortal(props: SelectPortalProps): React.JSX.Element;
+export declare const Select: {
+    Root: typeof SelectRoot;
+    Trigger: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectTriggerProps, "ref"> & React.RefAttributes<HTMLButtonElement>, "ref"> & React.RefAttributes<HTMLButtonElement>>;
+    Value: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectValueProps, "ref"> & React.RefAttributes<HTMLSpanElement>, "ref"> & React.RefAttributes<HTMLSpanElement>>;
+    Icon: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectIconProps, "ref"> & React.RefAttributes<HTMLSpanElement>, "ref"> & React.RefAttributes<HTMLSpanElement>>;
+    Portal: typeof SelectPortal;
+    Positioner: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectPositionerProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+    Popup: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectPopupProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+    List: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectListProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+    Item: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectItemProps, "ref"> & React.RefAttributes<HTMLElement>, "ref"> & React.RefAttributes<HTMLElement>>;
+    ItemText: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectItemTextProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+    ItemIndicator: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectItemIndicatorProps, "ref"> & React.RefAttributes<HTMLSpanElement>, "ref"> & React.RefAttributes<HTMLSpanElement>>;
+    Group: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectGroupProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+    GroupLabel: React.ForwardRefExoticComponent<Omit<Omit<import("@base-ui/react").SelectGroupLabelProps, "ref"> & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+};
+export {};
+//# sourceMappingURL=Select.d.ts.map

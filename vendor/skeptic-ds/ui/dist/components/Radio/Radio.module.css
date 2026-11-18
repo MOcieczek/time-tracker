@@ -1,0 +1,48 @@
+.Radio {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--sk-space-7);
+  height: var(--sk-space-7);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border: 1.5px solid var(--sk-color-fg-disabled);
+  border-radius: var(--sk-radius-full);
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Radio:hover { border-color: var(--sk-color-border-emphasis); }
+.Radio[data-checked] {
+  background-color: var(--sk-color-surface-contrast);
+  border-color: var(--sk-color-surface-contrast);
+}
+.Radio:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--sk-ring-width) var(--sk-color-ring), 0 0 0 var(--sk-ring-offset) var(--sk-color-surface);
+}
+.Radio[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.Radio[data-invalid] {
+  border-color: var(--sk-color-danger);
+}
+
+.Indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.Indicator[data-unchecked] {
+  display: none;
+}
+.Indicator::before {
+  content: "";
+  width: var(--sk-space-4);
+  height: var(--sk-space-4);
+  border-radius: var(--sk-radius-full);
+  background-color: var(--sk-color-fg-on-contrast);
+}

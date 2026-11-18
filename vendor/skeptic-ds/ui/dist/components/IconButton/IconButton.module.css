@@ -1,0 +1,11 @@
+/* Layered on top of Button.module.css's `.Button` rules (same component, via
+   the Button React component) — only the square-sizing overrides live here;
+   colors, border, focus-ring and transitions are inherited from Button. */
+.IconButton {
+  padding-inline: 0;
+  gap: 0;
+}
+
+.IconButton[data-size="sm"] { width: 28px; }
+.IconButton[data-size="md"] { width: 40px; }
+.IconButton[data-size="lg"] { width: 48px; }

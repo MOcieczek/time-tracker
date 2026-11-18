@@ -1,0 +1,5 @@
+/* Inter — loaded via Google Fonts. Import once at the app root, alongside
+   design-system.css. If your environment blocks external network requests
+   (e.g. a sandboxed canvas), skip this file — the stylesheet's --font-sans
+   stack already falls back to the platform system sans-serif. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");

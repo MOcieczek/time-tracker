@@ -1,0 +1,74 @@
+.Backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sk-z-index-modal);
+  background-color: var(--sk-color-backdrop);
+  transition: opacity var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+.Backdrop[data-starting-style],
+.Backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.Popup {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: var(--sk-z-index-modal);
+  display: flex;
+  flex-direction: column;
+  width: min(100vw, 480px);
+  height: 100dvh;
+  overflow-y: auto;
+  background-color: var(--sk-color-surface);
+  border-left: 1px solid var(--sk-color-border-subtle);
+  border-top-left-radius: var(--sk-radius-xxl);
+  border-bottom-left-radius: var(--sk-radius-xxl);
+  box-shadow: var(--sk-shadow-level-3);
+  outline: none;
+  transition: transform var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard),
+              opacity var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+.Popup[data-starting-style],
+.Popup[data-ending-style] {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.Popup[data-variant="floating"] {
+  top: var(--sk-space-6);
+  right: var(--sk-space-6);
+  bottom: var(--sk-space-6);
+  height: auto;
+  width: min(calc(100vw - var(--sk-space-6) * 2), 608px);
+  z-index: var(--sk-z-index-popover);
+  border: none;
+  border-radius: var(--sk-radius-xl);
+  box-shadow: var(--sk-shadow-level-2);
+}
+.Popup[data-variant="floating"][data-starting-style],
+.Popup[data-variant="floating"][data-ending-style] {
+  transform: translateX(calc(100% + var(--sk-space-6)));
+}
+
+.Title {
+  margin: 0;
+  padding: var(--sk-space-6) var(--sk-space-8) 0;
+  font: var(--sk-typography-body-lg-medium);
+  color: var(--sk-color-fg);
+}
+
+.Popup[data-variant="floating"] .Title {
+  padding: var(--sk-space-8) var(--sk-space-8) var(--sk-space-6);
+  font: var(--sk-typography-headline-medium);
+  letter-spacing: var(--sk-letter-spacing-headline-medium);
+}
+
+.Description {
+  margin: 0;
+  padding: 0 var(--sk-space-8) var(--sk-space-6);
+  font: var(--sk-typography-subhead);
+  letter-spacing: var(--sk-letter-spacing-subhead);
+  color: var(--sk-color-fg-muted);
+}

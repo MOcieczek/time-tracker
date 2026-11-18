@@ -1,0 +1,95 @@
+.Root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+  width: 100%;
+}
+
+.LabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-3);
+}
+
+.LabelText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  font-size: var(--sk-font-size-md);
+  font-weight: var(--sk-font-weight-normal);
+  line-height: var(--sk-line-height-relaxed);
+  color: var(--sk-color-fg-muted);
+}
+
+.InfoTrigger {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.Optional {
+  font-size: var(--sk-font-size-xs);
+  line-height: var(--sk-line-height-snug);
+  color: var(--sk-color-fg-muted);
+}
+
+.Box {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-4);
+  padding: var(--sk-space-4) var(--sk-space-5);
+  background-color: var(--sk-color-surface-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-lg);
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Box:hover:not([data-disabled]) { background-color: var(--sk-color-accent); }
+.Box:focus-within {
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-border-emphasis);
+}
+.Box[data-error] {
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-danger);
+}
+.Box[data-disabled] { opacity: 0.5; }
+
+.LeadingIcon {
+  flex-shrink: 0;
+  color: var(--sk-color-fg-muted);
+}
+
+.Control {
+  flex: 1 0 0;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  font-size: var(--sk-font-size-lg);
+  line-height: var(--sk-line-height-normal);
+  color: var(--sk-color-fg);
+}
+.Control::placeholder { color: var(--sk-color-fg-subtle); }
+.Control:disabled { cursor: not-allowed; }
+
+.ClearButton { flex-shrink: 0; }
+
+.HelperText {
+  margin: 0;
+  font-size: var(--sk-font-size-md);
+  line-height: var(--sk-line-height-relaxed);
+  color: var(--sk-color-fg-subtle);
+}
+
+.ErrorMessage {
+  margin: 0;
+  font-size: var(--sk-font-size-md);
+  line-height: var(--sk-line-height-relaxed);
+  color: var(--sk-color-danger);
+}

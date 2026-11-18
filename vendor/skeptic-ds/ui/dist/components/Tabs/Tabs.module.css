@@ -1,0 +1,49 @@
+.List {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-1);
+  border-radius: var(--sk-radius-full);
+  background-color: var(--sk-color-accent);
+}
+
+.Tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding-inline: var(--sk-space-5);
+  border: none;
+  border-radius: var(--sk-radius-full);
+  background: none;
+  color: var(--sk-color-fg-subtle);
+  font-family: inherit;
+  font-size: var(--sk-font-size-md);
+  font-weight: var(--sk-font-weight-medium);
+  line-height: var(--sk-line-height-relaxed);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+.Tab:hover:not([data-active]) {
+  color: var(--sk-color-fg-muted);
+}
+
+.Tab[data-active] {
+  background-color: var(--sk-color-surface);
+  color: var(--sk-color-fg);
+  box-shadow: var(--sk-shadow-xs);
+}
+
+.Tab[data-disabled] {
+  color: var(--sk-color-fg-disabled);
+  cursor: not-allowed;
+}
+
+.Panel {
+  font-size: var(--sk-font-size-md);
+  line-height: var(--sk-line-height-relaxed);
+  color: var(--sk-color-fg);
+}

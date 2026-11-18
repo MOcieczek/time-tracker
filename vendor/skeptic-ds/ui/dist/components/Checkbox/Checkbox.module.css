@@ -1,0 +1,47 @@
+.Checkbox {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--sk-space-7);
+  height: var(--sk-space-7);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  color: var(--sk-color-fg-on-contrast);
+  background-color: transparent;
+  border: 1.5px solid var(--sk-color-fg-disabled);
+  border-radius: var(--sk-radius-md);
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Checkbox[data-shape="circle"] { border-radius: var(--sk-radius-full); }
+.Checkbox:hover { border-color: var(--sk-color-border-emphasis); }
+.Checkbox[data-checked],
+.Checkbox[data-indeterminate] {
+  background-color: var(--sk-color-surface-contrast);
+  border-color: var(--sk-color-surface-contrast);
+}
+.Checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--sk-ring-width) var(--sk-color-ring), 0 0 0 var(--sk-ring-offset) var(--sk-color-surface);
+}
+.Checkbox[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.Checkbox[data-invalid] {
+  border-color: var(--sk-color-danger);
+}
+
+.Indicator {
+  display: flex;
+}
+.Indicator[data-unchecked] {
+  display: none;
+}
+
+.Icon {
+  width: var(--sk-space-5);
+  height: var(--sk-space-5);
+}

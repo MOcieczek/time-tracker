@@ -1,0 +1,9 @@
+.CheckboxGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sk-space-2);
+}
+.CheckboxGroup[data-disabled] {
+  opacity: 0.5;
+}

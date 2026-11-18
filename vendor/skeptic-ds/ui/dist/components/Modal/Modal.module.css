@@ -1,0 +1,52 @@
+.Backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sk-z-index-modal);
+  background-color: var(--sk-color-backdrop);
+  transition: opacity var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+.Backdrop[data-starting-style],
+.Backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.Popup {
+  box-sizing: border-box;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--sk-z-index-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-6);
+  width: min(calc(100vw - var(--sk-space-9)), 480px);
+  max-height: calc(100vh - var(--sk-space-9));
+  overflow-y: auto;
+  padding: var(--sk-space-8);
+  transform: translate(-50%, -50%);
+  background-color: var(--sk-color-surface);
+  border: 1px solid var(--sk-color-border-subtle);
+  border-radius: var(--sk-radius-xxl);
+  box-shadow: var(--sk-shadow-level-3);
+  outline: none;
+  transition: transform var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard),
+              opacity var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+.Popup[data-starting-style],
+.Popup[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.Title {
+  margin: 0;
+  font: var(--sk-typography-body-lg-medium);
+  color: var(--sk-color-fg);
+}
+
+.Description {
+  margin: 0;
+  font: var(--sk-typography-subhead);
+  letter-spacing: var(--sk-letter-spacing-subhead);
+  color: var(--sk-color-fg-muted);
+}

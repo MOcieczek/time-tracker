@@ -1,0 +1,153 @@
+.Root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-4);
+}
+
+.Label {
+  margin: 0;
+  font: var(--sk-typography-subhead);
+  letter-spacing: var(--sk-letter-spacing-subhead);
+  color: var(--sk-color-fg-muted);
+}
+
+.Box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-5);
+  width: 100%;
+  padding: var(--sk-space-7) var(--sk-space-6);
+  border: 1px dashed var(--sk-color-border-placeholder);
+  border-radius: var(--sk-radius-xl);
+  background-color: var(--sk-color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+    background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+.Box:hover:not([data-disabled]):not([data-active]):not([data-error]) {
+  border-color: var(--sk-color-border-placeholder-hover);
+}
+
+.Box:hover:not([data-disabled]):not([data-active]):not([data-error]) .Hint {
+  color: var(--sk-color-fg);
+}
+
+.Box:hover:not([data-disabled]):not([data-active]):not([data-error]) .Description {
+  color: var(--sk-color-fg-muted);
+}
+
+.Box:focus-visible {
+  outline: none;
+  border-color: var(--sk-color-ring);
+  box-shadow: 0 0 0 var(--sk-ring-width) rgb(9 9 11 / 0.12);
+}
+
+.Box[data-active] {
+  border-style: solid;
+  border-color: var(--sk-color-border-placeholder-hover);
+  background-color: var(--sk-color-surface-subtle);
+  cursor: default;
+}
+
+.Box[data-error] {
+  border-style: solid;
+  border-color: var(--sk-color-border-danger);
+  background-color: var(--sk-color-surface-danger);
+  cursor: default;
+}
+
+.Box[data-disabled] {
+  border-color: var(--sk-color-border-subtle);
+  cursor: not-allowed;
+}
+
+.Box[data-disabled] .Hint,
+.Box[data-disabled] .Description,
+.Box[data-disabled] .Icon {
+  color: var(--sk-color-fg-disabled);
+}
+
+.Icon {
+  color: var(--sk-color-fg-muted);
+}
+
+.Copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sk-space-2);
+}
+
+.Hint {
+  margin: 0;
+  font: var(--sk-typography-body-lg);
+  color: var(--sk-color-fg-muted);
+}
+
+.Description {
+  margin: 0;
+  font: var(--sk-typography-subhead);
+  letter-spacing: var(--sk-letter-spacing-subhead);
+  color: var(--sk-color-fg-subtle);
+}
+
+.StatusText {
+  margin: 0;
+  font: var(--sk-typography-body-lg);
+  color: var(--sk-color-fg);
+}
+
+.Box[data-error] .StatusText {
+  color: var(--sk-color-danger);
+}
+
+.FileItem {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-4);
+  padding-block: var(--sk-space-4);
+}
+
+.Thumb {
+  flex-shrink: 0;
+  width: var(--sk-space-10);
+  height: var(--sk-space-10);
+  border-radius: var(--sk-radius-lg);
+  background-color: var(--sk-color-surface-subtle);
+  color: var(--sk-color-fg-muted);
+}
+
+.Name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: var(--sk-typography-caption);
+  letter-spacing: var(--sk-letter-spacing-caption);
+  color: var(--sk-color-fg-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.Progress {
+  flex-shrink: 0;
+  margin: 0;
+  font: var(--sk-typography-subhead-medium);
+  letter-spacing: var(--sk-letter-spacing-subhead-medium);
+  color: var(--sk-color-fg-muted);
+}
+
+.FileError {
+  flex-shrink: 0;
+  margin: 0;
+  font: var(--sk-typography-subhead-medium);
+  letter-spacing: var(--sk-letter-spacing-subhead-medium);
+  color: var(--sk-color-danger);
+}

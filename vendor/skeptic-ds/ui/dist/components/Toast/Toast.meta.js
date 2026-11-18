@@ -1,0 +1,43 @@
+export const meta = {
+    name: "Toast",
+    description: "Compound component wrapping Base UI's Toast primitive for transient notifications. A dark, pill-shaped surface that stays visually the same in light and dark app themes. v1 covers Provider/Portal/Viewport/Root/Content/Title/Description/Action/Close plus the useToastManager hook; Positioner/Arrow (anchored toasts) are deferred (no current product need).",
+    wraps: "@base-ui/react/toast",
+    parts: [
+        "Toast.Provider",
+        "Toast.Portal",
+        "Toast.Viewport",
+        "Toast.Root",
+        "Toast.Content",
+        "Toast.Title",
+        "Toast.Description",
+        "Toast.Action",
+        "Toast.Close",
+    ],
+    props: {},
+    dataAttributes: [
+        "data-slot=toast-viewport",
+        "data-slot=toast",
+        "data-slot=toast-content",
+        "data-slot=toast-title",
+        "data-slot=toast-description",
+        "data-slot=toast-action",
+        "data-slot=toast-close",
+        "data-starting-style",
+        "data-ending-style",
+        "data-expanded",
+        "data-limited",
+        "data-swipe-direction",
+    ],
+    componentTokens: ["--sk-color-surface-contrast", "--sk-color-fg-on-contrast", "--sk-shadow-overlay"],
+    examplesFile: "Toast.examples.tsx",
+    usage: {
+        do: [
+            "Call `add()` from `useToastManager()` to queue a toast; render the list from `toasts` inside a single `Toast.Viewport` per provider.",
+            "Use `Toast.Close` for a dismiss icon, or `Toast.Action` for a short text action (e.g. \"Got it\") — not both.",
+        ],
+        dont: [
+            "Don't nest more than one line of text — the pill is sized for a single short message, not a title+body pair.",
+            "Don't use Toast for anything requiring a response — it's a passive notification, not a confirmation dialog.",
+        ],
+    },
+};

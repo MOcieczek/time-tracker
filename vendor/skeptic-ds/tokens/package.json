@@ -1,0 +1,23 @@
+{
+  "name": "@skeptic-ds/tokens",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Skeptic DS design tokens — DTCG JSON source, built to CSS custom properties and a token manifest.",
+  "type": "module",
+  "exports": {
+    ".": "./build/tokens.json",
+    "./css": "./build/css/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build"
+  ],
+  "scripts": {
+    "build": "node build-tokens.mjs",
+    "watch": "chokidar \"src/**/*.json\" \"semantic/**/*.json\" -c \"node build-tokens.mjs\""
+  },
+  "devDependencies": {
+    "chokidar-cli": "^3.0.0",
+    "style-dictionary": "^4.0.0"
+  }
+}

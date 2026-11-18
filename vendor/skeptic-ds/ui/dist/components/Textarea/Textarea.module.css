@@ -1,0 +1,31 @@
+.Textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  padding: var(--sk-space-4) var(--sk-space-5);
+  font-size: var(--sk-font-size-sm);
+  line-height: var(--sk-line-height-normal);
+  color: var(--sk-color-fg);
+  background-color: var(--sk-color-surface-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-lg);
+  resize: vertical;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Textarea::placeholder { color: var(--sk-color-fg-subtle); }
+.Textarea:hover:not(:disabled):not([data-disabled]) { background-color: var(--sk-color-accent); }
+.Textarea:focus-visible {
+  outline: none;
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-border-emphasis);
+}
+.Textarea[data-disabled],
+.Textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.Textarea[data-invalid] {
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-danger);
+}
