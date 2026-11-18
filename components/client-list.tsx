@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Plus } from "iconoir-react";
+import { Button, Stack, Text } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import {
   computeClientAmountMinor,
@@ -10,6 +12,7 @@ import {
 } from "@/lib/billing";
 import { generateMonthInvoices } from "@/app/actions";
 import { ClientForm } from "@/components/client-form";
+import styles from "@/components/client-list.module.css";
 
 type Client = Tables<"clients">;
 type Entry = Tables<"time_entries">;
@@ -105,51 +108,43 @@ export function ClientList({
     return map;
   }, [rows]);
 
-  return (
-    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted">Clients</h2>
-        <button
-          onClick={() => setEditingClient("new")}
-          aria-label="Add client"
-          className="flex h-7 w-7 items-center justify-center rounded-full border border-line hover:border-accent hover:text-accent"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          >
-            <path d="M8 2v12M2 8h12" />
-          </svg>
-        </button>
-      </div>
+  const inactiveCount = clients.filter((c) => !c.is_active).length;
 
-      <ul className="flex flex-col gap-1">
+  return (
+    <div className={styles.panel}>
+      <Stack direction="row" justify="between" align="center" gap="2" style={{ marginBottom: "var(--sk-space-3)" }}>
+        <Text variant="muted" size="sm">
+          Clients
+        </Text>
+        <Button icon label="Add client" variant="ghost" onClick={() => setEditingClient("new")}>
+          <Plus />
+        </Button>
+      </Stack>
+
+      <ul className={styles.list}>
         {rows.length === 0 ? (
-          <li className="rounded-xl px-3 py-6 text-center text-sm text-muted">
-            No active clients yet.
+          <li style={{ padding: "var(--sk-space-9) var(--sk-space-5)", textAlign: "center" }}>
+            <Text variant="muted" size="sm">
+              No active clients yet.
+            </Text>
           </li>
         ) : (
           rows.map(({ client, hours, amountMinor }) => (
             <li key={client.id}>
               <button
                 onClick={() => setEditingClient(client)}
-                className="flex w-full flex-col gap-0.5 rounded-xl px-3 py-2.5 text-left hover:bg-bg"
+                className={styles.row}
               >
-                <span className="truncate text-sm font-medium">
+                <Text size="sm" weight="medium" className={styles.rowTitle}>
                   {client.name}
-                </span>
-                <span className="flex items-center justify-between">
-                  <span className="text-xs text-muted">
+                </Text>
+                <span className={styles.rowMeta}>
+                  <Text variant="muted" size="xs">
                     {formatHours(hours)} h
-                  </span>
-                  <span className="text-sm tabular-nums">
+                  </Text>
+                  <Text size="sm" className={styles.tabularNums}>
                     {formatMoney(amountMinor, client.currency)}
-                  </span>
+                  </Text>
                 </span>
               </button>
             </li>
@@ -158,39 +153,43 @@ export function ClientList({
       </ul>
 
       {totalsByCurrency.size > 0 ? (
-        <div className="mt-3 border-t border-line pt-3">
+        <div className={styles.totals}>
           {[...totalsByCurrency.entries()].map(([currency, minor]) => (
-            <div
-              key={currency}
-              className="flex items-center justify-between px-3 py-1 text-sm font-medium"
-            >
-              <span className="text-muted">Total {currency}</span>
-              <span className="tabular-nums">{formatMoney(minor, currency)}</span>
+            <div key={currency} className={styles.totalRow}>
+              <Text variant="muted" size="sm" weight="medium">
+                Total {currency}
+              </Text>
+              <Text size="sm" weight="medium" className={styles.tabularNums}>
+                {formatMoney(minor, currency)}
+              </Text>
             </div>
           ))}
         </div>
       ) : null}
 
-      {clients.some((c) => !c.is_active) ? (
-        <p className="mt-2 px-3 text-xs text-muted">
-          {clients.filter((c) => !c.is_active).length} inactive client
-          {clients.filter((c) => !c.is_active).length === 1 ? "" : "s"} hidden.
-        </p>
+      {inactiveCount > 0 ? (
+        <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-5)" }}>
+          {inactiveCount} inactive client{inactiveCount === 1 ? "" : "s"} hidden.
+        </Text>
       ) : null}
 
-      <div className="mt-auto pt-3">
-        <button
+      <div className={styles.footer}>
+        <Button
           onClick={handleInvoice}
           disabled={isInvoicing || activeClients.length === 0}
-          className="h-10 w-full rounded-full bg-accent text-sm font-medium text-accent-ink disabled:opacity-50"
+          style={{ width: "100%" }}
         >
           {isInvoicing ? "Generating…" : "Invoice"}
-        </button>
+        </Button>
         {invoiceError ? (
-          <p className="mt-2 px-1 text-xs text-danger">{invoiceError}</p>
+          <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-1)" }}>
+            {invoiceError}
+          </Text>
         ) : null}
         {invoiceMessage ? (
-          <p className="mt-2 px-1 text-xs text-muted">{invoiceMessage}</p>
+          <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-1)" }}>
+            {invoiceMessage}
+          </Text>
         ) : null}
       </div>
 

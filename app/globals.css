@@ -1,62 +1,29 @@
-@import "tailwindcss";
-
-:root {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --ink: #1c1c1a;
-  --muted: #8a8780;
-  --line: #e8e6e1;
-  --accent: #2b2a27;
-  --accent-ink: #ffffff;
-  --danger: #c0392b;
-  --ok: #2f7d52;
+html,
+body {
+  background: var(--sk-color-bg-subtle);
+  color: var(--sk-color-fg);
+  min-height: 100%;
 }
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-danger: var(--danger);
-  --color-ok: var(--ok);
-  --font-sans: var(--font-inter);
+::selection {
+  background: var(--sk-color-fg);
+  color: var(--sk-color-surface);
 }
 
-@layer base {
-  html {
-    background: var(--bg);
-    color: var(--ink);
-  }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+}
 
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans), system-ui, sans-serif;
-    min-height: 100%;
-  }
+* {
+  box-sizing: border-box;
+}
 
-  ::selection {
-    background: var(--ink);
-    color: var(--surface);
-  }
-
-  input,
-  textarea,
-  select,
-  button {
-    font: inherit;
-    color: inherit;
-  }
-
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    opacity: 1;
-  }
-
-  dialog::backdrop {
-    background: rgb(28 28 26 / 0.35);
+/* The brand logo's paths are hardcoded black (auto-generated from the
+   source SVG — see lib/invoices/logo.ts), so invert it for legibility
+   under automatic dark mode instead of hand-editing the generated file. */
+@media (prefers-color-scheme: dark) {
+  .brand-logo {
+    filter: invert(1);
   }
 }

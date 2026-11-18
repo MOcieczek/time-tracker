@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { Check, NavArrowDown, Xmark } from "iconoir-react";
+import {
+  Button,
+  Checkbox,
+  Drawer,
+  Icon,
+  Select,
+  Separator,
+  Stack,
+  Text,
+  TextField,
+} from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { createClientRecord, updateClientRecord } from "@/app/actions";
 import { todayIso } from "@/lib/dates";
+import styles from "@/components/client-form.module.css";
 
 type Client = Tables<"clients">;
 type BillingModel = Client["billing_model"];
@@ -12,6 +25,74 @@ type VatTreatment = Client["vat_treatment"];
 function minorToInput(minor: number | null): string {
   if (minor == null) return "";
   return (minor / 100).toFixed(2).replace(/\.00$/, "");
+}
+
+const BILLING_MODELS: { label: string; value: BillingModel }[] = [
+  { label: "Hourly", value: "hourly" },
+  { label: "Retainer", value: "retainer" },
+  { label: "Retainer + hours", value: "retainer_plus_hours" },
+];
+
+const CURRENCIES: { label: string; value: Client["currency"] }[] = [
+  { label: "SEK", value: "SEK" },
+  { label: "EUR", value: "EUR" },
+  { label: "USD", value: "USD" },
+];
+
+const VAT_TREATMENTS: { label: string; value: VatTreatment }[] = [
+  { label: "Swedish, 25% VAT", value: "se_25" },
+  { label: "EU reverse charge, no VAT", value: "eu_reverse" },
+  { label: "Export outside EU, no VAT", value: "export" },
+];
+
+function LabeledSelect<T extends string>({
+  label,
+  value,
+  items,
+  onValueChange,
+}: {
+  label: string;
+  value: T;
+  items: { label: string; value: T }[];
+  onValueChange: (value: T) => void;
+}) {
+  return (
+    <div className={styles.field}>
+      <Text className={styles.fieldLabel}>{label}</Text>
+      <Select.Root
+        items={items}
+        value={value}
+        onValueChange={(v) => onValueChange(v as T)}
+      >
+        <Select.Trigger className={styles.selectTrigger}>
+          <Select.Value />
+          <Select.Icon>
+            <Icon size="sm">
+              <NavArrowDown />
+            </Icon>
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner sideOffset={4}>
+            <Select.Popup>
+              <Select.List>
+                {items.map((item) => (
+                  <Select.Item key={item.value} value={item.value}>
+                    <Select.ItemText>{item.label}</Select.ItemText>
+                    <Select.ItemIndicator>
+                      <Icon size="sm">
+                        <Check />
+                      </Icon>
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </div>
+  );
 }
 
 export function ClientForm({
@@ -23,7 +104,6 @@ export function ClientForm({
   onClose: () => void;
   onSaved: (client: Client) => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(client?.name ?? "");
   const [startDateInput, setStartDateInput] = useState(
     client?.start_date && client.start_date !== "2000-01-01"
@@ -77,10 +157,6 @@ export function ClientForm({
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
-
   const showHourly = billingModel === "hourly" || billingModel === "retainer_plus_hours";
   const showRetainer = billingModel === "retainer" || billingModel === "retainer_plus_hours";
   const showIncludedHours = billingModel === "retainer_plus_hours";
@@ -124,308 +200,251 @@ export function ClientForm({
     onSaved(result.data);
   }
 
-  const inputClass =
-    "h-10 rounded-xl border border-line bg-bg px-3 text-sm outline-none focus:border-accent";
-  const labelClass = "flex flex-col gap-1.5";
-  const captionClass = "text-xs text-muted";
-
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      onCancel={onClose}
-      className="m-auto max-h-[85vh] w-[min(480px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-5 backdrop:bg-black/30"
+    <Drawer.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
-        <h3 className="text-sm font-medium">
-          {client ? "Edit client" : "Add client"}
-          {client?.customer_number != null ? (
-            <span className="ml-2 font-normal text-muted">
-              Customer #{String(client.customer_number).padStart(3, "0")}
-            </span>
-          ) : null}
-        </h3>
-
-        <label className={labelClass}>
-          <span className={captionClass}>Name</span>
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={inputClass}
-          />
-        </label>
-
-        <label className={labelClass}>
-          <span className={captionClass}>Start date</span>
-          <input
-            type="date"
-            required
-            value={startDateInput}
-            onChange={(e) => setStartDateInput(e.target.value)}
-            className={inputClass}
-          />
-          <span className={captionClass}>
-            A month this client starts mid-way through bills half the
-            retainer if it falls after the 15th, full otherwise. No earlier
-            months are billed.
-          </span>
-        </label>
-
-        <label className={labelClass}>
-          <span className={captionClass}>Billing model</span>
-          <select
-            value={billingModel}
-            onChange={(e) => setBillingModel(e.target.value as BillingModel)}
-            className={inputClass}
+      <Drawer.Portal>
+        <Drawer.Backdrop />
+        <Drawer.Popup aria-labelledby="client-form-title">
+          <Stack
+            direction="row"
+            justify="between"
+            align="center"
+            style={{
+              position: "sticky",
+              top: 0,
+              zIndex: 1,
+              padding: "var(--sk-space-6) var(--sk-space-8)",
+              background: "var(--sk-color-surface)",
+              borderBottom: "1px solid var(--sk-color-border-subtle)",
+            }}
           >
-            <option value="hourly">Hourly</option>
-            <option value="retainer">Retainer</option>
-            <option value="retainer_plus_hours">Retainer + hours</option>
-          </select>
-        </label>
-
-        <div className="grid grid-cols-2 gap-3">
-          <label className={labelClass}>
-            <span className={captionClass}>Currency</span>
-            <select
-              value={currency}
-              onChange={(e) =>
-                setCurrency(e.target.value as Client["currency"])
+            <Stack direction="row" align="center" gap="3">
+              <Drawer.Title id="client-form-title" style={{ padding: 0 }}>
+                {client ? "Edit client" : "Add client"}
+              </Drawer.Title>
+              {client?.customer_number != null ? (
+                <Text variant="muted" size="sm">
+                  Customer #{String(client.customer_number).padStart(3, "0")}
+                </Text>
+              ) : null}
+            </Stack>
+            <Drawer.Close
+              render={
+                <Button icon label="Close" variant="ghost" size="sm">
+                  <Xmark />
+                </Button>
               }
-              className={inputClass}
-            >
-              <option value="SEK">SEK</option>
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
-            </select>
-          </label>
-
-          <label className="flex items-center gap-2 pt-6">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-line accent-[var(--accent)]"
             />
-            <span className="text-sm">Active</span>
-          </label>
-        </div>
+          </Stack>
 
-        {showHourly ? (
-          <label className={labelClass}>
-            <span className={captionClass}>Hourly rate ({currency})</span>
-            <input
-              inputMode="decimal"
-              value={hourlyRateInput}
-              onChange={(e) => setHourlyRateInput(e.target.value)}
-              placeholder="0.00"
-              className={inputClass}
-            />
-          </label>
-        ) : null}
-
-        {showRetainer ? (
-          <label className={labelClass}>
-            <span className={captionClass}>Monthly retainer ({currency})</span>
-            <input
-              inputMode="decimal"
-              value={monthlyRetainerInput}
-              onChange={(e) => setMonthlyRetainerInput(e.target.value)}
-              placeholder="0.00"
-              className={inputClass}
-            />
-          </label>
-        ) : null}
-
-        {showIncludedHours ? (
-          <label className={labelClass}>
-            <span className={captionClass}>Hours included in retainer</span>
-            <input
-              inputMode="decimal"
-              value={includedHoursInput}
-              onChange={(e) => setIncludedHoursInput(e.target.value)}
-              placeholder="0"
-              className={inputClass}
-            />
-            <span className={captionClass}>
-              Hours beyond this are billed at the hourly rate.
-            </span>
-          </label>
-        ) : null}
-
-        <div className="mt-1 border-t border-line pt-3.5">
-          <h4 className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">
-            Calendar matching
-          </h4>
-          <div className="flex flex-col gap-3.5">
-            <label className={labelClass}>
-              <span className={captionClass}>Emails / domains</span>
-              <input
-                value={emailsInput}
-                onChange={(e) => setEmailsInput(e.target.value)}
-                placeholder="anna@legora.com, legora.com"
-                className={inputClass}
-              />
-              <span className={captionClass}>
-                Comma-separated. Meetings with these attendees count as this
-                client&apos;s hours.
-              </span>
-            </label>
-            <label className={labelClass}>
-              <span className={captionClass}>Title aliases</span>
-              <input
-                value={aliasesInput}
-                onChange={(e) => setAliasesInput(e.target.value)}
-                placeholder="Project Falcon"
-                className={inputClass}
-              />
-              <span className={captionClass}>
-                Other names for this client to match in event titles.
-              </span>
-            </label>
-          </div>
-        </div>
-
-        <div className="mt-1 border-t border-line pt-3.5">
-          <h4 className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">
-            Invoice details
-          </h4>
-
-          <div className="flex flex-col gap-3.5">
-            <div className="grid grid-cols-2 gap-3">
-              <label className={labelClass}>
-                <span className={captionClass}>Contact person</span>
-                <input
-                  value={contactPerson}
-                  onChange={(e) => setContactPerson(e.target.value)}
-                  className={inputClass}
+          <form onSubmit={onSubmit} className={styles.body}>
+            <Stack direction="column" gap="8">
+              <Stack direction="column" gap="4">
+                <TextField
+                  label="Name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                 />
-              </label>
-              <label className={labelClass}>
-                <span className={captionClass}>Contact email</span>
-                <input
-                  type="email"
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  className={inputClass}
+
+                <TextField
+                  label="Start date"
+                  type="date"
+                  required
+                  value={startDateInput}
+                  onChange={(e) => setStartDateInput(e.target.value)}
+                  helperText="A month this client starts mid-way through bills half the retainer if it falls after the 15th, full otherwise. No earlier months are billed."
                 />
-              </label>
-            </div>
 
-            <label className={labelClass}>
-              <span className={captionClass}>Legal / company name</span>
-              <input
-                value={legalName}
-                onChange={(e) => setLegalName(e.target.value)}
-                placeholder={name || "As printed on the invoice"}
-                className={inputClass}
-              />
-            </label>
-
-            <label className={labelClass}>
-              <span className={captionClass}>Address</span>
-              <input
-                value={addressLine1}
-                onChange={(e) => setAddressLine1(e.target.value)}
-                className={inputClass}
-              />
-            </label>
-
-            <div className="grid grid-cols-[1fr_2fr] gap-3">
-              <label className={labelClass}>
-                <span className={captionClass}>Postal code</span>
-                <input
-                  value={postalCode}
-                  onChange={(e) => setPostalCode(e.target.value)}
-                  className={inputClass}
+                <LabeledSelect
+                  label="Billing model"
+                  value={billingModel}
+                  items={BILLING_MODELS}
+                  onValueChange={setBillingModel}
                 />
-              </label>
-              <label className={labelClass}>
-                <span className={captionClass}>City</span>
-                <input
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className={inputClass}
+
+                <div className={styles.row2}>
+                  <LabeledSelect
+                    label="Currency"
+                    value={currency}
+                    items={CURRENCIES}
+                    onValueChange={setCurrency}
+                  />
+                  <label className={styles.activeField}>
+                    <Checkbox checked={isActive} onCheckedChange={setIsActive} />
+                    <Text size="sm">Active</Text>
+                  </label>
+                </div>
+
+                {showHourly ? (
+                  <TextField
+                    label={`Hourly rate (${currency})`}
+                    inputMode="decimal"
+                    value={hourlyRateInput}
+                    onChange={(e) => setHourlyRateInput(e.target.value)}
+                    placeholder="0.00"
+                  />
+                ) : null}
+
+                {showRetainer ? (
+                  <TextField
+                    label={`Monthly retainer (${currency})`}
+                    inputMode="decimal"
+                    value={monthlyRetainerInput}
+                    onChange={(e) => setMonthlyRetainerInput(e.target.value)}
+                    placeholder="0.00"
+                  />
+                ) : null}
+
+                {showIncludedHours ? (
+                  <TextField
+                    label="Hours included in retainer"
+                    inputMode="decimal"
+                    value={includedHoursInput}
+                    onChange={(e) => setIncludedHoursInput(e.target.value)}
+                    placeholder="0"
+                    helperText="Hours beyond this are billed at the hourly rate."
+                  />
+                ) : null}
+              </Stack>
+
+              <Stack direction="column" gap="4">
+                <div>
+                  <Text
+                    variant="muted"
+                    size="xs"
+                    weight="medium"
+                    className={styles.sectionLabel}
+                  >
+                    Calendar matching
+                  </Text>
+                  <Separator orientation="horizontal" />
+                </div>
+                <TextField
+                  label="Emails / domains"
+                  value={emailsInput}
+                  onChange={(e) => setEmailsInput(e.target.value)}
+                  placeholder="anna@legora.com, legora.com"
+                  helperText="Comma-separated. Meetings with these attendees count as this client's hours."
                 />
-              </label>
-            </div>
-
-            <label className={labelClass}>
-              <span className={captionClass}>Country</span>
-              <input
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className={inputClass}
-              />
-            </label>
-
-            <div className="grid grid-cols-2 gap-3">
-              <label className={labelClass}>
-                <span className={captionClass}>Org. number</span>
-                <input
-                  value={orgNumber}
-                  onChange={(e) => setOrgNumber(e.target.value)}
-                  className={inputClass}
+                <TextField
+                  label="Title aliases"
+                  value={aliasesInput}
+                  onChange={(e) => setAliasesInput(e.target.value)}
+                  placeholder="Project Falcon"
+                  helperText="Other names for this client to match in event titles."
                 />
-              </label>
-              <label className={labelClass}>
-                <span className={captionClass}>VAT number</span>
-                <input
-                  value={vatNumber}
-                  onChange={(e) => setVatNumber(e.target.value)}
-                  className={inputClass}
+              </Stack>
+
+              <Stack direction="column" gap="4">
+                <div>
+                  <Text
+                    variant="muted"
+                    size="xs"
+                    weight="medium"
+                    className={styles.sectionLabel}
+                  >
+                    Invoice details
+                  </Text>
+                  <Separator orientation="horizontal" />
+                </div>
+
+                <div className={styles.row2}>
+                  <TextField
+                    label="Contact person"
+                    value={contactPerson}
+                    onChange={(e) => setContactPerson(e.target.value)}
+                  />
+                  <TextField
+                    label="Contact email"
+                    type="email"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                  />
+                </div>
+
+                <TextField
+                  label="Legal / company name"
+                  value={legalName}
+                  onChange={(e) => setLegalName(e.target.value)}
+                  placeholder={name || "As printed on the invoice"}
                 />
-              </label>
-            </div>
 
-            <label className={labelClass}>
-              <span className={captionClass}>VAT treatment</span>
-              <select
-                value={vatTreatment}
-                onChange={(e) =>
-                  setVatTreatment(e.target.value as VatTreatment)
-                }
-                className={inputClass}
-              >
-                <option value="se_25">Swedish, 25% VAT</option>
-                <option value="eu_reverse">EU reverse charge, no VAT</option>
-                <option value="export">Export outside EU, no VAT</option>
-              </select>
-            </label>
+                <TextField
+                  label="Address"
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                />
 
-            <label className={labelClass}>
-              <span className={captionClass}>Payment terms (days)</span>
-              <input
-                inputMode="numeric"
-                value={paymentTermsDaysInput}
-                onChange={(e) => setPaymentTermsDaysInput(e.target.value)}
-                placeholder="30"
-                className={inputClass}
-              />
-            </label>
-          </div>
-        </div>
+                <div className={styles.rowPostal}>
+                  <TextField
+                    label="Postal code"
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value)}
+                  />
+                  <TextField
+                    label="City"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  />
+                </div>
 
-        {error ? <p className="text-xs text-danger">{error}</p> : null}
+                <TextField
+                  label="Country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
 
-        <div className="mt-1 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="h-10 rounded-full px-4 text-sm text-muted hover:text-ink"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="h-10 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink disabled:opacity-50"
-          >
-            {isSaving ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </form>
-    </dialog>
+                <div className={styles.row2}>
+                  <TextField
+                    label="Org. number"
+                    value={orgNumber}
+                    onChange={(e) => setOrgNumber(e.target.value)}
+                  />
+                  <TextField
+                    label="VAT number"
+                    value={vatNumber}
+                    onChange={(e) => setVatNumber(e.target.value)}
+                  />
+                </div>
+
+                <LabeledSelect
+                  label="VAT treatment"
+                  value={vatTreatment}
+                  items={VAT_TREATMENTS}
+                  onValueChange={setVatTreatment}
+                />
+
+                <TextField
+                  label="Payment terms (days)"
+                  inputMode="numeric"
+                  value={paymentTermsDaysInput}
+                  onChange={(e) => setPaymentTermsDaysInput(e.target.value)}
+                  placeholder="30"
+                />
+              </Stack>
+
+              {error ? (
+                <Text variant="danger" size="xs">
+                  {error}
+                </Text>
+              ) : null}
+
+              <Stack direction="row" justify="end" gap="2">
+                <Drawer.Close render={<Button variant="secondary">Cancel</Button>} />
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving ? "Saving…" : "Save"}
+                </Button>
+              </Stack>
+            </Stack>
+          </form>
+        </Drawer.Popup>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { Xmark } from "iconoir-react";
+import { Icon, Toast, useToastManager } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { addMonths, formatYearMonth, localDateIso, localYearMonth } from "@/lib/dates";
 import { monthActivityFraction } from "@/lib/billing";
@@ -9,10 +11,31 @@ import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
 import { ClientList } from "@/components/client-list";
 import { MonthCalendar } from "@/components/month-calendar";
 import { DayPanel } from "@/components/day-panel";
+import styles from "@/components/dashboard.module.css";
 
 type Entry = Tables<"time_entries">;
 type Client = Tables<"clients">;
 type CalendarEvent = Tables<"calendar_events">;
+
+function ToastList() {
+  const { toasts } = useToastManager();
+  return (
+    <>
+      {toasts.map((toast) => (
+        <Toast.Root key={toast.id} toast={toast}>
+          <Toast.Content>
+            <Toast.Description />
+          </Toast.Content>
+          <Toast.Close>
+            <Icon size="sm">
+              <Xmark />
+            </Icon>
+          </Toast.Close>
+        </Toast.Root>
+      ))}
+    </>
+  );
+}
 
 export function Dashboard({
   initialClients,
@@ -145,45 +168,57 @@ export function Dashboard({
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-6 flex items-center justify-center">
-        <svg viewBox={LOGO_VIEWBOX} className="h-7 w-auto" aria-label="Skeptic">
-          {LOGO_PATHS.map((p, i) => (
-            <path key={i} d={p.d} fill={p.fill} />
-          ))}
-        </svg>
-      </header>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr_300px]">
-        <ClientList
-          clients={clients}
-          activeClients={billableClients}
-          monthEntries={monthEntries}
-          monthCalendarEvents={monthCalendarEvents}
-          year={year}
-          month={month}
-          onClientSaved={handleClientSaved}
-        />
-        <MonthCalendar
-          year={year}
-          month={month}
-          entries={monthEntries}
-          calendarEvents={monthCalendarEvents}
-          selectedDate={selectedDate}
-          isLoading={isLoadingMonth}
-          onPrevMonth={handlePrevMonth}
-          onNextMonth={handleNextMonth}
-          onSelectDay={handleSelectDay}
-        />
-        <DayPanel
-          key={selectedDate ?? "none"}
-          selectedDate={selectedDate}
-          activeClients={billableClients}
-          dayEntries={selectedDayEntries}
-          dayCalendarEvents={selectedDayCalendarEvents}
-          onSaved={handleEntriesSaved}
-          onCalendarEventUpdated={handleCalendarEventUpdated}
-        />
+    <Toast.Provider>
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <svg
+            viewBox={LOGO_VIEWBOX}
+            className="brand-logo"
+            style={{ height: "1.75rem", width: "auto" }}
+            aria-label="Skeptic"
+          >
+            {LOGO_PATHS.map((p, i) => (
+              <path key={i} d={p.d} fill={p.fill} />
+            ))}
+          </svg>
+        </header>
+        <div className={styles.grid}>
+          <ClientList
+            clients={clients}
+            activeClients={billableClients}
+            monthEntries={monthEntries}
+            monthCalendarEvents={monthCalendarEvents}
+            year={year}
+            month={month}
+            onClientSaved={handleClientSaved}
+          />
+          <MonthCalendar
+            year={year}
+            month={month}
+            entries={monthEntries}
+            calendarEvents={monthCalendarEvents}
+            selectedDate={selectedDate}
+            isLoading={isLoadingMonth}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            onSelectDay={handleSelectDay}
+          />
+          <DayPanel
+            key={selectedDate ?? "none"}
+            selectedDate={selectedDate}
+            activeClients={billableClients}
+            dayEntries={selectedDayEntries}
+            dayCalendarEvents={selectedDayCalendarEvents}
+            onSaved={handleEntriesSaved}
+            onCalendarEventUpdated={handleCalendarEventUpdated}
+          />
+        </div>
       </div>
-    </div>
+      <Toast.Portal>
+        <Toast.Viewport>
+          <ToastList />
+        </Toast.Viewport>
+      </Toast.Portal>
+    </Toast.Provider>
   );
 }

@@ -4,29 +4,31 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@base-ui/react": "^1.7.0",
     "@react-pdf/renderer": "^4.9.0",
+    "@skeptic-ds/tokens": "file:../skeptic-ds/packages/tokens",
+    "@skeptic-ds/ui": "file:../skeptic-ds/packages/ui",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@vercel/config": "^0.14.1",
     "ical-expander": "^3.2.0",
     "ical.js": "^2.2.1",
+    "iconoir-react": "^7.12.2",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
 }

@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import { NavArrowLeft, NavArrowRight } from "iconoir-react";
+import { Button, Text } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { buildMonthGrid, formatMonthHeading, localDateIso, todayIso } from "@/lib/dates";
+import styles from "@/components/month-calendar.module.css";
 
 type Entry = Tables<"time_entries">;
 type CalendarEvent = Tables<"calendar_events">;
@@ -45,36 +48,26 @@ export function MonthCalendar({
   }, [entries, calendarEvents]);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-medium">
+    <div className={styles.panel}>
+      <div className={styles.header}>
+        <Text size="sm" weight="medium">
           {formatMonthHeading(year, month)}
-        </h2>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={onPrevMonth}
-            aria-label="Previous month"
-            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-bg"
-          >
-            ‹
-          </button>
-          <button
-            onClick={onNextMonth}
-            aria-label="Next month"
-            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-bg"
-          >
-            ›
-          </button>
+        </Text>
+        <div className={styles.nav}>
+          <Button icon label="Previous month" variant="ghost" onClick={onPrevMonth}>
+            <NavArrowLeft />
+          </Button>
+          <Button icon label="Next month" variant="ghost" onClick={onNextMonth}>
+            <NavArrowRight />
+          </Button>
         </div>
       </div>
 
-      <div
-        className={`grid grid-cols-7 gap-1 text-center transition-opacity ${isLoading ? "opacity-50" : ""}`}
-      >
+      <div className={styles.grid} data-loading={isLoading}>
         {WEEKDAYS.map((w) => (
-          <div key={w} className="pb-2 text-xs font-medium text-muted">
+          <Text key={w} render={<div />} variant="muted" size="xs" weight="medium" className={styles.weekday}>
             {w}
-          </div>
+          </Text>
         ))}
         {grid.map((d) => {
           const isToday = d.iso === today;
@@ -87,25 +80,13 @@ export function MonthCalendar({
                 const [y, m] = d.iso.split("-").map(Number);
                 onSelectDay(d.iso, y, m);
               }}
-              className={[
-                "relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm",
-                isSelected
-                  ? "bg-accent text-accent-ink"
-                  : [
-                      d.inMonth ? "text-ink" : "text-muted/50",
-                      isToday ? "border border-accent" : "hover:bg-bg",
-                    ].join(" "),
-              ].join(" ")}
+              className={styles.day}
+              data-selected={isSelected}
+              data-today={isToday}
+              data-out-of-month={!d.inMonth}
             >
               {d.day}
-              {hasHours ? (
-                <span
-                  className={[
-                    "absolute bottom-1.5 h-1 w-1 rounded-full",
-                    isSelected ? "bg-accent-ink" : "bg-accent",
-                  ].join(" ")}
-                />
-              ) : null}
+              {hasHours ? <span className={styles.dot} /> : null}
             </button>
           );
         })}

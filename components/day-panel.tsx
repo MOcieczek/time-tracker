@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { NavArrowDown } from "iconoir-react";
+import { Button, Heading, Icon, Input, Select, Text, Toast, useToastManager } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { formatDayHeading } from "@/lib/dates";
 import { formatHours } from "@/lib/billing";
@@ -10,6 +12,7 @@ import {
   setCalendarEventExcluded,
   setCalendarEventHours,
 } from "@/app/actions";
+import styles from "@/components/day-panel.module.css";
 
 type Client = Tables<"clients">;
 type Entry = Tables<"time_entries">;
@@ -30,6 +33,7 @@ export function DayPanel({
   onSaved: (dateIso: string, saved: Entry[]) => void;
   onCalendarEventUpdated: (updated: CalendarEvent) => void;
 }) {
+  const toastManager = useToastManager();
   const [inputs, setInputs] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     for (const entry of dayEntries) {
@@ -39,7 +43,6 @@ export function DayPanel({
   });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
 
   const [eventHoursInputs, setEventHoursInputs] = useState<
     Record<string, string>
@@ -113,23 +116,20 @@ export function DayPanel({
       return;
     }
     onSaved(selectedDate, result.data);
-    setSavedAt(Date.now());
+    toastManager.add({ description: "Saved", timeout: 2000 });
   }
 
   if (!selectedDate) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <h2 className="mb-3 text-sm font-medium text-muted">
+      <div className={styles.panel}>
+        <Text variant="muted" size="sm" weight="medium" style={{ display: "block", marginBottom: "var(--sk-space-3)" }}>
           Select a day
-        </h2>
-        <ul className="flex flex-col gap-2">
+        </Text>
+        <ul className={styles.skeletonList}>
           {[0, 1, 2].map((i) => (
-            <li
-              key={i}
-              className="flex items-center justify-between rounded-xl border border-dashed border-line px-3 py-2.5"
-            >
-              <span className="h-3 w-24 rounded bg-bg" />
-              <span className="h-8 w-16 rounded-lg bg-bg" />
+            <li key={i} className={styles.skeletonRow}>
+              <span className={styles.skeletonLabel} />
+              <span className={styles.skeletonValue} />
             </li>
           ))}
         </ul>
@@ -139,41 +139,38 @@ export function DayPanel({
 
   if (activeClients.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <h2 className="mb-1 text-sm font-medium">
+      <div className={styles.panel}>
+        <Heading level={2} size={5}>
           {formatDayHeading(selectedDate)}
-        </h2>
-        <p className="mt-4 text-sm text-muted">
+        </Heading>
+        <Text variant="muted" size="sm" style={{ display: "block", marginTop: "var(--sk-space-4)" }}>
           Add a client to start logging hours.
-        </p>
+        </Text>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
-      <h2 className="mb-3 text-sm font-medium">
+    <div className={`${styles.panel} ${styles.panelFill}`}>
+      <Heading level={2} size={5} style={{ marginBottom: "var(--sk-space-3)" }}>
         {formatDayHeading(selectedDate)}
-      </h2>
+      </Heading>
 
-      <ul className="flex flex-col gap-1.5">
+      <ul className={styles.clientList}>
         {activeClients.map((client) => {
           const clientEvents = dayCalendarEvents.filter(
             (e) => e.client_id === client.id && !e.excluded,
           );
           return (
-            <li key={client.id} className="flex flex-col gap-1 rounded-xl px-3 py-1.5">
+            <li key={client.id} className={styles.clientRow}>
               {clientEvents.length > 0 ? (
-                <ul className="flex flex-col gap-1 pb-1">
+                <ul className={styles.eventList}>
                   {clientEvents.map((event) => (
-                    <li
-                      key={event.id}
-                      className="flex items-center justify-between gap-3"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-xs text-muted">
+                    <li key={event.id} className={styles.eventRow}>
+                      <Text variant="muted" size="xs" className={styles.eventTitle}>
                         {event.title}
-                      </span>
-                      <input
+                      </Text>
+                      <Input
                         type="number"
                         step={0.25}
                         min={0}
@@ -188,17 +185,17 @@ export function DayPanel({
                         }
                         onBlur={() => handleEventHoursBlur(event)}
                         disabled={savingEventId === event.id}
-                        className="h-7 w-20 rounded-lg border border-line bg-bg px-2 text-right text-xs tabular-nums outline-none focus:border-accent disabled:opacity-50"
+                        className={styles.hoursInputSm}
                       />
                     </li>
                   ))}
                 </ul>
               ) : null}
-              <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0 flex-1 truncate text-sm">
+              <div className={styles.clientHoursRow}>
+                <Text size="sm" className={styles.clientName}>
                   {client.name}
-                </span>
-                <input
+                </Text>
+                <Input
                   type="number"
                   step={0.25}
                   min={0}
@@ -209,7 +206,7 @@ export function DayPanel({
                     setInputs((prev) => ({ ...prev, [client.id]: e.target.value }))
                   }
                   placeholder="0"
-                  className="h-9 w-20 rounded-lg border border-line bg-bg px-2 text-right text-sm tabular-nums outline-none focus:border-accent"
+                  className={styles.hoursInput}
                 />
               </div>
             </li>
@@ -218,42 +215,54 @@ export function DayPanel({
       </ul>
 
       {unassignedEvents.length > 0 ? (
-        <div className="mt-3 border-t border-line pt-3">
-          <h3 className="mb-1.5 px-3 text-xs font-medium text-muted">
+        <div className={styles.unassignedSection}>
+          <Text variant="muted" size="xs" weight="medium" className={styles.unassignedHeading}>
             Unassigned
-          </h3>
-          <ul className="flex flex-col gap-1.5">
+          </Text>
+          <ul className={styles.unassignedList}>
             {unassignedEvents.map((event) => (
-              <li
-                key={event.id}
-                className="flex flex-col gap-1.5 rounded-xl px-3 py-1.5"
-              >
-                <span className="truncate text-sm">{event.title}</span>
-                <div className="flex items-center gap-2">
-                  <select
-                    value=""
-                    onChange={(e) => {
-                      if (e.target.value) handleEventClientChange(event, e.target.value);
+              <li key={event.id} className={styles.unassignedRow}>
+                <Text size="sm" className={styles.unassignedTitle}>
+                  {event.title}
+                </Text>
+                <div className={styles.unassignedControls}>
+                  <Select.Root
+                    items={activeClients.map((c) => ({ label: c.name, value: c.id }))}
+                    onValueChange={(value) => {
+                      if (value) handleEventClientChange(event, value as string);
                     }}
                     disabled={savingEventId === event.id}
-                    className="h-8 flex-1 rounded-lg border border-line bg-bg px-2 text-xs outline-none focus:border-accent disabled:opacity-50"
                   >
-                    <option value="" disabled>
-                      Assign to…
-                    </option>
-                    {activeClients.map((client) => (
-                      <option key={client.id} value={client.id}>
-                        {client.name}
-                      </option>
-                    ))}
-                  </select>
-                  <button
+                    <Select.Trigger className={styles.selectTrigger} aria-label="Assign to client">
+                      <Select.Value placeholder="Assign to…" />
+                      <Select.Icon>
+                        <Icon size="sm">
+                          <NavArrowDown />
+                        </Icon>
+                      </Select.Icon>
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Positioner sideOffset={4}>
+                        <Select.Popup>
+                          <Select.List>
+                            {activeClients.map((client) => (
+                              <Select.Item key={client.id} value={client.id}>
+                                <Select.ItemText>{client.name}</Select.ItemText>
+                              </Select.Item>
+                            ))}
+                          </Select.List>
+                        </Select.Popup>
+                      </Select.Positioner>
+                    </Select.Portal>
+                  </Select.Root>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleEventExclude(event)}
                     disabled={savingEventId === event.id}
-                    className="h-8 shrink-0 rounded-lg border border-line px-2 text-xs text-muted hover:border-accent hover:text-accent disabled:opacity-50"
                   >
                     Not this client
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}
@@ -261,22 +270,25 @@ export function DayPanel({
         </div>
       ) : null}
 
-      <div className="mt-3 flex items-center justify-between border-t border-line px-3 pt-3 text-sm font-medium">
-        <span className="text-muted">Total</span>
-        <span className="tabular-nums">{formatHours(total)} h</span>
+      <div className={styles.totalRow}>
+        <Text variant="muted" size="sm" weight="medium">
+          Total
+        </Text>
+        <Text size="sm" weight="medium" className={styles.tabularNums}>
+          {formatHours(total)} h
+        </Text>
       </div>
 
-      {error ? <p className="mt-2 px-3 text-xs text-danger">{error}</p> : null}
+      {error ? (
+        <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-5)" }}>
+          {error}
+        </Text>
+      ) : null}
 
-      <div className="mt-auto pt-3">
-        <button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="h-10 w-full rounded-full bg-accent text-sm font-medium text-accent-ink disabled:opacity-50"
-        >
+      <div className={styles.footer}>
+        <Button onClick={handleSave} disabled={isSaving} style={{ width: "100%" }}>
           {isSaving ? "Saving…" : "Save"}
-        </button>
-        {savedAt ? <p className="mt-2 px-1 text-xs text-ok">Saved</p> : null}
+        </Button>
       </div>
     </div>
   );

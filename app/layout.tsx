@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "@skeptic-ds/tokens/css";
+import "@skeptic-ds/ui/fonts.css";
+import "@skeptic-ds/ui/styles.css";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Time Tracker",
@@ -14,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-bg font-sans text-ink">{children}</body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }
