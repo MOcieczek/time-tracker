@@ -83,21 +83,6 @@
   white-space: nowrap;
 }
 
-.hoursInput {
-  width: 72px;
-  flex-shrink: 0;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.hoursInputSm {
-  width: 72px;
-  flex-shrink: 0;
-  height: 28px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 .unassignedSection {
   border-top: 1px solid var(--sk-color-border-subtle);
   padding-top: var(--sk-space-3);

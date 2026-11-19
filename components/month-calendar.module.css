@@ -40,10 +40,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  appearance: none;
   border-radius: var(--sk-radius-xl);
   border: 1px solid transparent;
   background: transparent;
   color: var(--sk-color-fg);
+  font: inherit;
   font-size: var(--sk-font-size-sm);
   cursor: pointer;
 }

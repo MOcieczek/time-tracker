@@ -185,7 +185,13 @@ export function DayPanel({
                         }
                         onBlur={() => handleEventHoursBlur(event)}
                         disabled={savingEventId === event.id}
-                        className={styles.hoursInputSm}
+                        style={{
+                          width: 72,
+                          height: 28,
+                          flexShrink: 0,
+                          textAlign: "right",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
                       />
                     </li>
                   ))}
@@ -206,7 +212,12 @@ export function DayPanel({
                     setInputs((prev) => ({ ...prev, [client.id]: e.target.value }))
                   }
                   placeholder="0"
-                  className={styles.hoursInput}
+                  style={{
+                    width: 72,
+                    flexShrink: 0,
+                    textAlign: "right",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
                 />
               </div>
             </li>

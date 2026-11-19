@@ -55,18 +55,23 @@ export function ClientList({
     setIsInvoicing(true);
     setInvoiceError(null);
     setInvoiceMessage(null);
-    const result = await generateMonthInvoices(year, month);
-    setIsInvoicing(false);
-    if (!result.ok) {
-      setInvoiceError(result.error);
-      return;
-    }
-    if (result.data.length === 0) {
-      setInvoiceMessage("Nothing to invoice this month.");
-      return;
-    }
-    for (const invoice of result.data) {
-      downloadBase64Pdf(invoice.fileName, invoice.base64);
+    try {
+      const result = await generateMonthInvoices(year, month);
+      if (!result.ok) {
+        setInvoiceError(result.error);
+        return;
+      }
+      if (result.data.length === 0) {
+        setInvoiceMessage("Nothing to invoice this month.");
+        return;
+      }
+      for (const invoice of result.data) {
+        downloadBase64Pdf(invoice.fileName, invoice.base64);
+      }
+    } catch (error) {
+      setInvoiceError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsInvoicing(false);
     }
   }
 

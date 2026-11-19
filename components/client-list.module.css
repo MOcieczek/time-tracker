@@ -16,6 +16,12 @@
   display: block;
   width: 100%;
   text-align: left;
+  appearance: none;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   border-radius: var(--sk-radius-xl);
   padding: var(--sk-space-5) var(--sk-space-6);
 }
