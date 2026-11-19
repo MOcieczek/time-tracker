@@ -2,6 +2,7 @@ html,
 body {
   background: var(--sk-color-bg-subtle);
   color: var(--sk-color-fg);
+  font-family: var(--sk-font-family-sans);
   min-height: 100%;
 }
 
