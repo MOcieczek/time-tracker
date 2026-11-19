@@ -26,21 +26,8 @@
   color: var(--sk-color-fg-muted);
 }
 
-.logoField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-2);
-}
-
 .selectTrigger {
   width: 100%;
-}
-
-.activeField {
-  display: flex;
-  align-items: center;
-  gap: var(--sk-space-3);
-  padding-top: var(--sk-space-7);
 }
 
 .sectionLabel {
