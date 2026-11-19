@@ -81,12 +81,17 @@ export function addDaysIso(isoDate: string, days: number): string {
 
 export function formatDayHeading(isoDate: string): string {
   const [y, m, d] = isoDate.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const weekday = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
-    day: "numeric",
-    month: "long",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+  }).format(date);
+  const monthDay = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+  return `${weekday} ${monthDay}`;
 }
 
 export type CalendarDay = {

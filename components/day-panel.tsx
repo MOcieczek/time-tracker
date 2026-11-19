@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { NavArrowDown } from "iconoir-react";
-import { Button, Heading, Icon, Input, Select, Text, Toast, useToastManager } from "@skeptic-ds/ui";
+import { Button, Icon, Input, Select, Text, Toast, useToastManager } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { formatDayHeading } from "@/lib/dates";
 import { formatHours } from "@/lib/billing";
@@ -26,7 +26,7 @@ export function DayPanel({
   onSaved,
   onCalendarEventUpdated,
 }: {
-  selectedDate: string | null;
+  selectedDate: string;
   activeClients: Client[];
   dayEntries: Entry[];
   dayCalendarEvents: CalendarEvent[];
@@ -98,7 +98,6 @@ export function DayPanel({
   );
 
   async function handleSave() {
-    if (!selectedDate) return;
     setIsSaving(true);
     setError(null);
     const rows = activeClients.map((client) => {
@@ -119,31 +118,19 @@ export function DayPanel({
     toastManager.add({ description: "Saved", timeout: 2000 });
   }
 
-  if (!selectedDate) {
-    return (
-      <div className={styles.panel}>
-        <Text variant="muted" size="sm" weight="medium" style={{ display: "block", marginBottom: "var(--sk-space-3)" }}>
-          Select a day
-        </Text>
-        <ul className={styles.skeletonList}>
-          {[0, 1, 2].map((i) => (
-            <li key={i} className={styles.skeletonRow}>
-              <span className={styles.skeletonLabel} />
-              <span className={styles.skeletonValue} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
   if (activeClients.length === 0) {
     return (
       <div className={styles.panel}>
-        <Heading level={2} size={5}>
+        <Text
+          style={{
+            font: "var(--sk-typography-heading-3-medium)",
+            display: "block",
+            marginBottom: "var(--sk-space-3)",
+          }}
+        >
           {formatDayHeading(selectedDate)}
-        </Heading>
-        <Text variant="muted" size="sm" style={{ display: "block", marginTop: "var(--sk-space-4)" }}>
+        </Text>
+        <Text variant="muted" size="sm" style={{ display: "block" }}>
           Add a client to start logging hours.
         </Text>
       </div>
@@ -152,9 +139,15 @@ export function DayPanel({
 
   return (
     <div className={`${styles.panel} ${styles.panelFill}`}>
-      <Heading level={2} size={5} style={{ marginBottom: "var(--sk-space-3)" }}>
+      <Text
+        style={{
+          font: "var(--sk-typography-heading-3-medium)",
+          display: "block",
+          marginBottom: "var(--sk-space-3)",
+        }}
+      >
         {formatDayHeading(selectedDate)}
-      </Heading>
+      </Text>
 
       <ul className={styles.clientList}>
         {activeClients.map((client) => {

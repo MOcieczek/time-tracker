@@ -4,7 +4,13 @@ import { useMemo, useState, useTransition } from "react";
 import { Xmark } from "iconoir-react";
 import { Icon, Toast, useToastManager } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
-import { addMonths, formatYearMonth, localDateIso, localYearMonth } from "@/lib/dates";
+import {
+  addMonths,
+  formatYearMonth,
+  localDateIso,
+  localYearMonth,
+  todayIso,
+} from "@/lib/dates";
 import { monthActivityFraction } from "@/lib/billing";
 import { getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
 import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
@@ -57,7 +63,7 @@ export function Dashboard({
     useState<Record<string, Entry[]>>(initialEntries);
   const [calendarEventsByMonth, setCalendarEventsByMonth] =
     useState<Record<string, CalendarEvent[]>>(initialCalendarEvents);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>(todayIso());
   const [isLoadingMonth, startMonthTransition] = useTransition();
 
   const monthKey = formatYearMonth(year, month);
@@ -150,20 +156,15 @@ export function Dashboard({
   );
 
   const selectedDayEntries = useMemo(
-    () =>
-      selectedDate
-        ? monthEntries.filter((e) => e.entry_date === selectedDate)
-        : [],
+    () => monthEntries.filter((e) => e.entry_date === selectedDate),
     [monthEntries, selectedDate],
   );
 
   const selectedDayCalendarEvents = useMemo(
     () =>
-      selectedDate
-        ? monthCalendarEvents.filter(
-            (e) => localDateIso(new Date(e.occurrence_start)) === selectedDate,
-          )
-        : [],
+      monthCalendarEvents.filter(
+        (e) => localDateIso(new Date(e.occurrence_start)) === selectedDate,
+      ),
     [monthCalendarEvents, selectedDate],
   );
 
@@ -183,15 +184,6 @@ export function Dashboard({
           </svg>
         </header>
         <div className={styles.grid}>
-          <ClientList
-            clients={clients}
-            activeClients={billableClients}
-            monthEntries={monthEntries}
-            monthCalendarEvents={monthCalendarEvents}
-            year={year}
-            month={month}
-            onClientSaved={handleClientSaved}
-          />
           <MonthCalendar
             year={year}
             month={month}
@@ -204,13 +196,22 @@ export function Dashboard({
             onSelectDay={handleSelectDay}
           />
           <DayPanel
-            key={selectedDate ?? "none"}
+            key={selectedDate}
             selectedDate={selectedDate}
             activeClients={billableClients}
             dayEntries={selectedDayEntries}
             dayCalendarEvents={selectedDayCalendarEvents}
             onSaved={handleEntriesSaved}
             onCalendarEventUpdated={handleCalendarEventUpdated}
+          />
+          <ClientList
+            clients={clients}
+            activeClients={billableClients}
+            monthEntries={monthEntries}
+            monthCalendarEvents={monthCalendarEvents}
+            year={year}
+            month={month}
+            onClientSaved={handleClientSaved}
           />
         </div>
       </div>

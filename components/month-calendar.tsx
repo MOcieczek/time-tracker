@@ -27,7 +27,7 @@ export function MonthCalendar({
   month: number;
   entries: Entry[];
   calendarEvents: CalendarEvent[];
-  selectedDate: string | null;
+  selectedDate: string;
   isLoading: boolean;
   onPrevMonth: () => void;
   onNextMonth: () => void;
@@ -50,14 +50,14 @@ export function MonthCalendar({
   return (
     <div className={styles.panel}>
       <div className={styles.header}>
-        <Text size="sm" weight="medium">
+        <Text style={{ font: "var(--sk-typography-heading-3-medium)" }}>
           {formatMonthHeading(year, month)}
         </Text>
         <div className={styles.nav}>
-          <Button icon label="Previous month" variant="ghost" onClick={onPrevMonth}>
+          <Button icon label="Previous month" variant="outline" onClick={onPrevMonth}>
             <NavArrowLeft />
           </Button>
-          <Button icon label="Next month" variant="ghost" onClick={onNextMonth}>
+          <Button icon label="Next month" variant="outline" onClick={onNextMonth}>
             <NavArrowRight />
           </Button>
         </div>

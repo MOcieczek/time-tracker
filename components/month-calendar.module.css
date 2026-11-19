@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--sk-space-4);
+  margin-bottom: var(--sk-space-3);
 }
 
 .nav {

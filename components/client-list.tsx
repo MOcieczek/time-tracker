@@ -121,7 +121,7 @@ export function ClientList({
         <Text style={{ font: "var(--sk-typography-heading-3-medium)" }}>
           Clients
         </Text>
-        <Button icon label="Add client" variant="ghost" onClick={() => setEditingClient("new")}>
+        <Button icon label="Add client" variant="outline" onClick={() => setEditingClient("new")}>
           <Plus />
         </Button>
       </Stack>
