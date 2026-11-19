@@ -14,7 +14,7 @@ import {
   Thumbnail,
 } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
-import { createClientRecord, fetchOgImage, updateClientRecord } from "@/app/actions";
+import { createClientRecord, fetchSiteIcon, updateClientRecord } from "@/app/actions";
 import { todayIso } from "@/lib/dates";
 import styles from "@/components/client-form.module.css";
 
@@ -170,7 +170,7 @@ export function ClientForm({
     if (!value) return;
     setLogoError(null);
     setIsFetchingLogo(true);
-    const result = await fetchOgImage(value);
+    const result = await fetchSiteIcon(value);
     setIsFetchingLogo(false);
     if (!result.ok) {
       setLogoError(result.error);

@@ -213,7 +213,7 @@ function buildClientPayload(input: ClientFormInput): {
   };
 }
 
-const OG_IMAGE_FETCH_TIMEOUT_MS = 8000;
+const SITE_ICON_FETCH_TIMEOUT_MS = 8000;
 
 function isPrivateHost(hostname: string): boolean {
   const lower = hostname.toLowerCase();
@@ -227,28 +227,48 @@ function isPrivateHost(hostname: string): boolean {
   return false;
 }
 
-function extractOgImage(html: string): string | null {
-  const metaTags = html.match(/<meta\b[^>]*>/gi) ?? [];
-  const getAttr = (tag: string, name: string) => {
-    const match = tag.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"));
-    return match?.[1];
-  };
-  let fallback: string | null = null;
-  for (const tag of metaTags) {
-    const key = (getAttr(tag, "property") ?? getAttr(tag, "name"))?.toLowerCase();
-    const content = getAttr(tag, "content");
-    if (!key || !content) continue;
-    if (key === "og:image" || key === "og:image:url" || key === "og:image:secure_url") {
-      return content;
-    }
-    if (key === "twitter:image" && !fallback) {
-      fallback = content;
-    }
-  }
-  return fallback;
+function getAttr(tag: string, name: string): string | undefined {
+  const match = tag.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"));
+  if (match?.[1] === undefined) return undefined;
+  return match[1]
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 }
 
-export async function fetchOgImage(
+function sizeArea(sizes: string | undefined): number {
+  if (!sizes) return 0;
+  if (sizes.toLowerCase() === "any") return Number.MAX_SAFE_INTEGER;
+  const match = sizes.match(/(\d+)\s*x\s*(\d+)/i);
+  if (!match) return 0;
+  return Number(match[1]) * Number(match[2]);
+}
+
+// Picks the icon a browser would show in its tab/address bar: prefers
+// apple-touch-icon (usually a large, square brand mark) over a generic
+// favicon link, and the largest declared size within each.
+function extractIconHref(html: string): string | null {
+  const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+  let best: { href: string; score: number } | null = null;
+  for (const tag of linkTags) {
+    const rel = getAttr(tag, "rel")?.toLowerCase();
+    const href = getAttr(tag, "href");
+    if (!rel || !href) continue;
+    const tokens = rel.split(/\s+/);
+    const isAppleTouch = tokens.includes("apple-touch-icon") || tokens.includes("apple-touch-icon-precomposed");
+    const isIcon = tokens.includes("icon") || tokens.includes("shortcut");
+    if (!isAppleTouch && !isIcon) continue;
+    const score = sizeArea(getAttr(tag, "sizes")) + (isAppleTouch ? 1_000_000 : 0);
+    if (!best || score > best.score) {
+      best = { href, score };
+    }
+  }
+  return best?.href ?? null;
+}
+
+export async function fetchSiteIcon(
   siteUrlInput: string,
 ): Promise<ActionResult<{ url: string }>> {
   const trimmed = siteUrlInput.trim();
@@ -268,7 +288,7 @@ export async function fetchOgImage(
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), OG_IMAGE_FETCH_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), SITE_ICON_FETCH_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch(target.toString(), {
@@ -293,16 +313,27 @@ export async function fetchOgImage(
   }
 
   const html = await response.text();
-  const ogImage = extractOgImage(html);
-  if (!ogImage) {
-    return { ok: false, error: "No og:image found on that page." };
-  }
+  const pageUrl = response.url || target.toString();
+  const iconHref = extractIconHref(html) ?? "/favicon.ico";
 
   let resolvedUrl: string;
   try {
-    resolvedUrl = new URL(ogImage, response.url || target.toString()).toString();
+    resolvedUrl = new URL(iconHref, pageUrl).toString();
   } catch {
-    return { ok: false, error: "The page's og:image URL is invalid." };
+    return { ok: false, error: "The page's icon URL is invalid." };
+  }
+
+  // The /favicon.ico fallback is a guess (no <link rel="icon"> was declared),
+  // so verify it actually exists before handing it back as the logo.
+  if (!extractIconHref(html)) {
+    try {
+      const iconCheck = await fetch(resolvedUrl, { method: "HEAD" });
+      if (!iconCheck.ok) {
+        return { ok: false, error: "No icon found on that page." };
+      }
+    } catch {
+      return { ok: false, error: "No icon found on that page." };
+    }
   }
 
   return { ok: true, data: { url: resolvedUrl } };
