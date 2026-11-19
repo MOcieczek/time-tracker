@@ -229,13 +229,13 @@ export function ClientForm({
   return (
     <Drawer.Root
       open
+      modal={false}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
       <Drawer.Portal>
-        <Drawer.Backdrop />
-        <Drawer.Popup aria-labelledby="client-form-title">
+        <Drawer.Popup aria-labelledby="client-form-title" variant="floating">
           <Stack
             direction="row"
             justify="between"
@@ -268,7 +268,7 @@ export function ClientForm({
             />
           </Stack>
 
-          <form onSubmit={onSubmit} className={styles.body}>
+          <form id="client-form" onSubmit={onSubmit} className={styles.body}>
             <Stack direction="column" gap="8" style={{ gap: "var(--sk-space-9)" }}>
               <Stack direction="column" gap="6">
                 <div className={styles.logoField}>
@@ -499,15 +499,27 @@ export function ClientForm({
                   {error}
                 </Text>
               ) : null}
-
-              <Stack direction="row" justify="end" gap="2">
-                <Drawer.Close render={<Button variant="secondary">Cancel</Button>} />
-                <Button type="submit" disabled={isSaving}>
-                  {isSaving ? "Saving…" : "Save"}
-                </Button>
-              </Stack>
             </Stack>
           </form>
+
+          <Stack
+            direction="row"
+            justify="end"
+            gap="2"
+            style={{
+              position: "sticky",
+              bottom: 0,
+              zIndex: 1,
+              padding: "var(--sk-space-6) var(--sk-space-8)",
+              background: "var(--sk-color-surface)",
+              borderTop: "1px solid var(--sk-color-border-subtle)",
+            }}
+          >
+            <Drawer.Close render={<Button variant="secondary">Cancel</Button>} />
+            <Button type="submit" form="client-form" disabled={isSaving}>
+              {isSaving ? "Saving…" : "Save"}
+            </Button>
+          </Stack>
         </Drawer.Popup>
       </Drawer.Portal>
     </Drawer.Root>

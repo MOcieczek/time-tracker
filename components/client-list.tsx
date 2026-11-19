@@ -128,7 +128,7 @@ export function ClientList({
 
       <ul className={styles.list}>
         {rows.length === 0 ? (
-          <li style={{ padding: "var(--sk-space-9) var(--sk-space-5)", textAlign: "center" }}>
+          <li style={{ padding: "var(--sk-space-9) 0", textAlign: "center" }}>
             <Text variant="muted" size="sm">
               No active clients yet.
             </Text>
@@ -183,7 +183,7 @@ export function ClientList({
       ) : null}
 
       {inactiveCount > 0 ? (
-        <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-5)" }}>
+        <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)" }}>
           {inactiveCount} inactive client{inactiveCount === 1 ? "" : "s"} hidden.
         </Text>
       ) : null}
@@ -197,12 +197,12 @@ export function ClientList({
           {isInvoicing ? "Generating…" : "Invoice"}
         </Button>
         {invoiceError ? (
-          <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-1)" }}>
+          <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)" }}>
             {invoiceError}
           </Text>
         ) : null}
         {invoiceMessage ? (
-          <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-1)" }}>
+          <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)" }}>
             {invoiceMessage}
           </Text>
         ) : null}

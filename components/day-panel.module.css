@@ -4,6 +4,14 @@
   padding: var(--sk-space-6);
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: var(--sk-space-3);
+  font: var(--sk-typography-heading-3-medium);
+}
+
 .panelFill {
   height: 100%;
   display: flex;
@@ -24,7 +32,7 @@
   flex-direction: column;
   gap: var(--sk-space-1);
   border-radius: var(--sk-radius-xl);
-  padding: var(--sk-space-1) var(--sk-space-5);
+  padding: var(--sk-space-1) 0;
 }
 
 .eventList {
@@ -66,7 +74,6 @@
 }
 
 .unassignedHeading {
-  padding: 0 var(--sk-space-5);
   margin-bottom: var(--sk-space-2);
   display: block;
 }
@@ -85,7 +92,7 @@
   flex-direction: column;
   gap: var(--sk-space-2);
   border-radius: var(--sk-radius-xl);
-  padding: var(--sk-space-2) var(--sk-space-5);
+  padding: var(--sk-space-2) 0;
 }
 
 .unassignedTitle {
@@ -111,7 +118,7 @@
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--sk-color-border-subtle);
-  padding: var(--sk-space-3) var(--sk-space-5) 0;
+  padding: var(--sk-space-3) 0 0;
   margin-top: var(--sk-space-3);
 }
 

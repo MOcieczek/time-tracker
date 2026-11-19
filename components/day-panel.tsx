@@ -121,15 +121,7 @@ export function DayPanel({
   if (activeClients.length === 0) {
     return (
       <div className={styles.panel}>
-        <Text
-          style={{
-            font: "var(--sk-typography-heading-3-medium)",
-            display: "block",
-            marginBottom: "var(--sk-space-3)",
-          }}
-        >
-          {formatDayHeading(selectedDate)}
-        </Text>
+        <Text className={styles.heading}>{formatDayHeading(selectedDate)}</Text>
         <Text variant="muted" size="sm" style={{ display: "block" }}>
           Add a client to start logging hours.
         </Text>
@@ -139,15 +131,7 @@ export function DayPanel({
 
   return (
     <div className={`${styles.panel} ${styles.panelFill}`}>
-      <Text
-        style={{
-          font: "var(--sk-typography-heading-3-medium)",
-          display: "block",
-          marginBottom: "var(--sk-space-3)",
-        }}
-      >
-        {formatDayHeading(selectedDate)}
-      </Text>
+      <Text className={styles.heading}>{formatDayHeading(selectedDate)}</Text>
 
       <ul className={styles.clientList}>
         {activeClients.map((client) => {
@@ -284,7 +268,7 @@ export function DayPanel({
       </div>
 
       {error ? (
-        <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)", padding: "0 var(--sk-space-5)" }}>
+        <Text variant="danger" size="xs" style={{ marginTop: "var(--sk-space-2)" }}>
           {error}
         </Text>
       ) : null}
