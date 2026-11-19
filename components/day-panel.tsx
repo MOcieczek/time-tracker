@@ -41,6 +41,7 @@ export function DayPanel({
     }
     return initial;
   });
+  const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -115,6 +116,7 @@ export function DayPanel({
       return;
     }
     onSaved(selectedDate, result.data);
+    setIsDirty(false);
     toastManager.add({ description: "Saved", timeout: 2000 });
   }
 
@@ -189,9 +191,10 @@ export function DayPanel({
                   max={24}
                   inputMode="decimal"
                   value={inputs[client.id] ?? ""}
-                  onChange={(e) =>
-                    setInputs((prev) => ({ ...prev, [client.id]: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setInputs((prev) => ({ ...prev, [client.id]: e.target.value }));
+                    setIsDirty(true);
+                  }}
                   placeholder="0"
                   style={{
                     width: 72,
@@ -277,11 +280,13 @@ export function DayPanel({
         </Text>
       ) : null}
 
-      <div className={styles.footer}>
-        <Button onClick={handleSave} disabled={isSaving} style={{ width: "100%" }}>
-          {isSaving ? "Saving…" : "Save"}
-        </Button>
-      </div>
+      {isDirty ? (
+        <div className={styles.footer}>
+          <Button onClick={handleSave} disabled={isSaving} style={{ width: "100%" }}>
+            {isSaving ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
