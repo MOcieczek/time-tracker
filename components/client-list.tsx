@@ -118,7 +118,7 @@ export function ClientList({
   return (
     <div className={styles.panel}>
       <Stack direction="row" justify="between" align="center" gap="2" style={{ marginBottom: "var(--sk-space-3)" }}>
-        <Text variant="muted" size="sm">
+        <Text style={{ font: "var(--sk-typography-heading-3-medium)" }}>
           Clients
         </Text>
         <Button icon label="Add client" variant="ghost" onClick={() => setEditingClient("new")}>
@@ -140,14 +140,14 @@ export function ClientList({
                 onClick={() => setEditingClient(client)}
                 className={styles.row}
               >
-                <Text size="sm" weight="medium" className={styles.rowTitle}>
+                <Text size="lg" weight="medium" className={styles.rowTitle}>
                   {client.name}
                 </Text>
                 <span className={styles.rowMeta}>
-                  <Text variant="muted" size="xs">
+                  <Text variant="muted" size="md">
                     {formatHours(hours)} h
                   </Text>
-                  <Text size="sm" className={styles.tabularNums}>
+                  <Text size="md" className={styles.tabularNums}>
                     {formatMoney(amountMinor, client.currency)}
                   </Text>
                 </span>

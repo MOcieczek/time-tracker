@@ -39,7 +39,5 @@
 
 .sectionLabel {
   display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: var(--sk-space-4);
+  margin-bottom: var(--sk-space-3);
 }

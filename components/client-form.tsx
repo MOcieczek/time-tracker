@@ -243,8 +243,8 @@ export function ClientForm({
           </Stack>
 
           <form onSubmit={onSubmit} className={styles.body}>
-            <Stack direction="column" gap="8">
-              <Stack direction="column" gap="4">
+            <Stack direction="column" gap="8" style={{ gap: "var(--sk-space-9)" }}>
+              <Stack direction="column" gap="6">
                 <TextField
                   label="Name"
                   required
@@ -313,11 +313,10 @@ export function ClientForm({
                 ) : null}
               </Stack>
 
-              <Stack direction="column" gap="4">
+              <Stack direction="column" gap="6">
                 <div>
                   <Text
-                    variant="muted"
-                    size="xs"
+                    size="md"
                     weight="medium"
                     className={styles.sectionLabel}
                   >
@@ -341,11 +340,10 @@ export function ClientForm({
                 />
               </Stack>
 
-              <Stack direction="column" gap="4">
+              <Stack direction="column" gap="6">
                 <div>
                   <Text
-                    variant="muted"
-                    size="xs"
+                    size="md"
                     weight="medium"
                     className={styles.sectionLabel}
                   >
