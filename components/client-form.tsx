@@ -1,20 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Check, NavArrowDown, Xmark } from "iconoir-react";
+import { Building, Check, NavArrowDown, Xmark } from "iconoir-react";
 import {
   Button,
   Checkbox,
   Drawer,
+  Dropzone,
   Icon,
   Select,
   Separator,
   Stack,
   Text,
   TextField,
+  Thumbnail,
 } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
-import { createClientRecord, updateClientRecord } from "@/app/actions";
+import {
+  createClientRecord,
+  updateClientRecord,
+  uploadClientLogo,
+} from "@/app/actions";
 import { todayIso } from "@/lib/dates";
 import styles from "@/components/client-form.module.css";
 
@@ -154,12 +160,31 @@ export function ClientForm({
   const [aliasesInput, setAliasesInput] = useState(
     (client?.aliases ?? []).join(", "),
   );
+  const [logoUrl, setLogoUrl] = useState<string | null>(client?.logo_url ?? null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const showHourly = billingModel === "hourly" || billingModel === "retainer_plus_hours";
   const showRetainer = billingModel === "retainer" || billingModel === "retainer_plus_hours";
   const showIncludedHours = billingModel === "retainer_plus_hours";
+
+  async function handleLogoFiles(files: FileList) {
+    const file = files[0];
+    if (!file) return;
+    setLogoError(null);
+    setIsUploadingLogo(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    const result = await uploadClientLogo(formData);
+    setIsUploadingLogo(false);
+    if (!result.ok) {
+      setLogoError(result.error);
+      return;
+    }
+    setLogoUrl(result.data.url);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -188,6 +213,7 @@ export function ClientForm({
       paymentTermsDaysInput,
       emailsInput,
       aliasesInput,
+      logoUrl,
     };
     const result = client
       ? await updateClientRecord(input)
@@ -245,6 +271,47 @@ export function ClientForm({
           <form onSubmit={onSubmit} className={styles.body}>
             <Stack direction="column" gap="8" style={{ gap: "var(--sk-space-9)" }}>
               <Stack direction="column" gap="6">
+                <div className={styles.logoField}>
+                  <Text className={styles.fieldLabel}>Logo</Text>
+                  <Stack direction="row" align="center" gap="4">
+                    <Thumbnail.Root size="lg" aria-label={name || "Client logo"}>
+                      {logoUrl ? <Thumbnail.Image src={logoUrl} alt="" /> : null}
+                      <Thumbnail.Fallback>
+                        <Building />
+                      </Thumbnail.Fallback>
+                    </Thumbnail.Root>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Dropzone
+                        hint={
+                          isUploadingLogo
+                            ? "Uploading…"
+                            : logoUrl
+                              ? "Drop a new image to replace it"
+                              : "Drag and drop or browse to choose an image"
+                        }
+                        description="PNG, JPEG, WebP or SVG, up to 2 MB"
+                        disabled={isUploadingLogo}
+                        error={Boolean(logoError)}
+                        errorMessage={logoError ?? undefined}
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        multiple={false}
+                        onFilesSelected={handleLogoFiles}
+                      />
+                    </div>
+                  </Stack>
+                  {logoUrl ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setLogoUrl(null)}
+                      style={{ alignSelf: "flex-start" }}
+                    >
+                      Remove logo
+                    </Button>
+                  ) : null}
+                </div>
+
                 <TextField
                   label="Name"
                   required

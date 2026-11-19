@@ -112,6 +112,7 @@ export type ClientFormInput = {
   paymentTermsDaysInput: string;
   emailsInput: string;
   aliasesInput: string;
+  logoUrl: string | null;
 };
 
 function parseCommaList(input: string): string[] {
@@ -207,8 +208,44 @@ function buildClientPayload(input: ClientFormInput): {
       payment_terms_days: paymentTermsDays,
       emails: parseCommaList(input.emailsInput),
       aliases: parseCommaList(input.aliasesInput),
+      logo_url: input.logoUrl,
     },
   };
+}
+
+const LOGO_BUCKET = "client-logos";
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const LOGO_EXT_BY_TYPE: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/svg+xml": "svg",
+};
+
+export async function uploadClientLogo(
+  formData: FormData,
+): Promise<ActionResult<{ url: string }>> {
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { ok: false, error: "No file provided." };
+
+  const ext = LOGO_EXT_BY_TYPE[file.type];
+  if (!ext) return { ok: false, error: "Use a PNG, JPEG, WebP, or SVG image." };
+  if (file.size > MAX_LOGO_BYTES) return { ok: false, error: "Logo must be under 2 MB." };
+
+  const supabase = await createSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Not signed in." };
+
+  const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage
+    .from(LOGO_BUCKET)
+    .upload(path, file, { contentType: file.type });
+  if (uploadError) return { ok: false, error: uploadError.message };
+
+  const { data } = supabase.storage.from(LOGO_BUCKET).getPublicUrl(path);
+  return { ok: true, data: { url: data.publicUrl } };
 }
 
 export async function createClientRecord(

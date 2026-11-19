@@ -26,6 +26,12 @@
   color: var(--sk-color-fg-muted);
 }
 
+.logoField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+}
+
 .selectTrigger {
   width: 100%;
 }

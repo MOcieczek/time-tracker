@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus } from "iconoir-react";
-import { Button, Stack, Text } from "@skeptic-ds/ui";
+import { Building, Plus } from "iconoir-react";
+import { Button, Stack, Text, Thumbnail } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import {
   computeClientAmountMinor,
@@ -140,17 +140,27 @@ export function ClientList({
                 onClick={() => setEditingClient(client)}
                 className={styles.row}
               >
-                <Text size="lg" weight="medium" className={styles.rowTitle}>
-                  {client.name}
-                </Text>
-                <span className={styles.rowMeta}>
-                  <Text variant="muted" size="md">
-                    {formatHours(hours)} h
+                <Thumbnail.Root size="md" aria-label={client.name}>
+                  {client.logo_url ? (
+                    <Thumbnail.Image src={client.logo_url} alt="" />
+                  ) : null}
+                  <Thumbnail.Fallback>
+                    <Building />
+                  </Thumbnail.Fallback>
+                </Thumbnail.Root>
+                <div className={styles.rowText}>
+                  <Text size="lg" weight="medium" className={styles.rowTitle}>
+                    {client.name}
                   </Text>
-                  <Text size="md" className={styles.tabularNums}>
-                    {formatMoney(amountMinor, client.currency)}
-                  </Text>
-                </span>
+                  <span className={styles.rowMeta}>
+                    <Text variant="muted" size="md">
+                      {formatHours(hours)} h
+                    </Text>
+                    <Text size="md" className={styles.tabularNums}>
+                      {formatMoney(amountMinor, client.currency)}
+                    </Text>
+                  </span>
+                </div>
               </button>
             </li>
           ))

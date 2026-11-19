@@ -88,6 +88,7 @@ export type Database = {
           included_hours: number | null
           is_active: boolean
           legal_name: string | null
+          logo_url: string | null
           monthly_retainer_minor: number | null
           name: string
           org_number: string | null
@@ -116,6 +117,7 @@ export type Database = {
           included_hours?: number | null
           is_active?: boolean
           legal_name?: string | null
+          logo_url?: string | null
           monthly_retainer_minor?: number | null
           name: string
           org_number?: string | null
@@ -144,6 +146,7 @@ export type Database = {
           included_hours?: number | null
           is_active?: boolean
           legal_name?: string | null
+          logo_url?: string | null
           monthly_retainer_minor?: number | null
           name?: string
           org_number?: string | null

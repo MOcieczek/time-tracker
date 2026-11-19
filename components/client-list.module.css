@@ -13,7 +13,9 @@
 }
 
 .row {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-4);
   width: 100%;
   text-align: left;
   appearance: none;
@@ -28,6 +30,11 @@
 
 .row:hover {
   background: var(--sk-color-bg-subtle);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
 }
 
 .rowTitle {
