@@ -121,7 +121,9 @@ export function DayPanel({
   if (activeClients.length === 0) {
     return (
       <div className={styles.panel}>
-        <Text className={styles.heading}>{formatDayHeading(selectedDate)}</Text>
+        <Text className={styles.heading} style={{ font: "var(--sk-typography-heading-3-medium)" }}>
+          {formatDayHeading(selectedDate)}
+        </Text>
         <Text variant="muted" size="sm" style={{ display: "block" }}>
           Add a client to start logging hours.
         </Text>
@@ -131,7 +133,9 @@ export function DayPanel({
 
   return (
     <div className={`${styles.panel} ${styles.panelFill}`}>
-      <Text className={styles.heading}>{formatDayHeading(selectedDate)}</Text>
+      <Text className={styles.heading} style={{ font: "var(--sk-typography-heading-3-medium)" }}>
+        {formatDayHeading(selectedDate)}
+      </Text>
 
       <ul className={styles.clientList}>
         {activeClients.map((client) => {

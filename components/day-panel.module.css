@@ -9,7 +9,6 @@
   align-items: center;
   min-height: 40px;
   margin-bottom: var(--sk-space-3);
-  font: var(--sk-typography-heading-3-medium);
 }
 
 .panelFill {
