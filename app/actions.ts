@@ -213,6 +213,101 @@ function buildClientPayload(input: ClientFormInput): {
   };
 }
 
+const OG_IMAGE_FETCH_TIMEOUT_MS = 8000;
+
+function isPrivateHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  if (lower === "localhost" || lower.endsWith(".localhost")) return true;
+  if (lower === "0.0.0.0" || lower === "::1") return true;
+  if (/^127\./.test(lower)) return true;
+  if (/^10\./.test(lower)) return true;
+  if (/^192\.168\./.test(lower)) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(lower)) return true;
+  if (lower === "169.254.169.254") return true;
+  return false;
+}
+
+function extractOgImage(html: string): string | null {
+  const metaTags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const getAttr = (tag: string, name: string) => {
+    const match = tag.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"));
+    return match?.[1];
+  };
+  let fallback: string | null = null;
+  for (const tag of metaTags) {
+    const key = (getAttr(tag, "property") ?? getAttr(tag, "name"))?.toLowerCase();
+    const content = getAttr(tag, "content");
+    if (!key || !content) continue;
+    if (key === "og:image" || key === "og:image:url" || key === "og:image:secure_url") {
+      return content;
+    }
+    if (key === "twitter:image" && !fallback) {
+      fallback = content;
+    }
+  }
+  return fallback;
+}
+
+export async function fetchOgImage(
+  siteUrlInput: string,
+): Promise<ActionResult<{ url: string }>> {
+  const trimmed = siteUrlInput.trim();
+  if (!trimmed) return { ok: false, error: "Enter a website URL." };
+
+  let target: URL;
+  try {
+    target = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+  } catch {
+    return { ok: false, error: "That doesn't look like a valid URL." };
+  }
+  if (target.protocol !== "http:" && target.protocol !== "https:") {
+    return { ok: false, error: "Only http/https URLs are supported." };
+  }
+  if (isPrivateHost(target.hostname)) {
+    return { ok: false, error: "That host isn't allowed." };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), OG_IMAGE_FETCH_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(target.toString(), {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; SkepticLogoFetcher/1.0)" },
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error && error.name === "AbortError"
+          ? "Timed out fetching that page."
+          : "Couldn't reach that URL.",
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (!response.ok) {
+    return { ok: false, error: `That page returned ${response.status}.` };
+  }
+
+  const html = await response.text();
+  const ogImage = extractOgImage(html);
+  if (!ogImage) {
+    return { ok: false, error: "No og:image found on that page." };
+  }
+
+  let resolvedUrl: string;
+  try {
+    resolvedUrl = new URL(ogImage, response.url || target.toString()).toString();
+  } catch {
+    return { ok: false, error: "The page's og:image URL is invalid." };
+  }
+
+  return { ok: true, data: { url: resolvedUrl } };
+}
+
 export async function createClientRecord(
   input: ClientFormInput,
 ): Promise<ActionResult<Tables<"clients">>> {
