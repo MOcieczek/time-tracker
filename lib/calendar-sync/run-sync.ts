@@ -1,5 +1,6 @@
 import { createServiceClient, getSingleUserId } from "@/lib/supabase/service";
-import { addMonths, currentYearMonth, localYearMonth, monthBounds } from "@/lib/dates";
+import { hasEndedBy } from "@/lib/billing";
+import { addMonths, currentYearMonth, localDateIso, localYearMonth, monthBounds } from "@/lib/dates";
 import { fetchAndExpandOccurrences } from "./fetch-and-expand";
 import { matchOccurrence } from "./match";
 import type { TablesInsert } from "@/lib/database.types";
@@ -90,7 +91,11 @@ export async function runCalendarSync(): Promise<SyncSummary> {
       clientId = existing.client_id;
       matchedBy = "manual";
     } else {
-      const result = matchOccurrence(occurrence, clients ?? []);
+      const day = localDateIso(occurrence.occurrenceStart);
+      const result = matchOccurrence(
+        occurrence,
+        (clients ?? []).filter((client) => !hasEndedBy(client, day)),
+      );
       if (result.status === "none") {
         if (!existing) {
           summary.skippedNoMatch += 1;

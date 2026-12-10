@@ -16,9 +16,10 @@ export function hourlyAmountMinor(hours: number, rateMinor: number): number {
 
 /**
  * How much of a given month a client should be billed for, based on their
- * start date: 0 before they've started, 1 for a month they were active for
- * in full, or 0.5 for the month they start in, when that start falls in the
- * second half of the month (day 16 or later).
+ * start and (optional) end date: half for each half of the month (days 1-15
+ * and 16 onward) they were a client during. So 0 before they've started or
+ * after they've ended, 0.5 when they start on day 16 or later or end on day
+ * 15 or earlier, and 1 otherwise. Both dates are inclusive.
  */
 export function monthActivityFraction(
   client: Client,
@@ -27,9 +28,16 @@ export function monthActivityFraction(
 ): 0 | 0.5 | 1 {
   const { start, end } = monthBounds(year, month);
   if (client.start_date > end) return 0;
-  if (client.start_date <= start) return 1;
-  const startDay = Number(client.start_date.slice(8, 10));
-  return startDay <= 15 ? 1 : 0.5;
+  if (client.end_date && client.end_date < start) return 0;
+  const midMonth = `${start.slice(0, 8)}15`;
+  const inFirstHalf = client.start_date <= midMonth;
+  const inSecondHalf = !client.end_date || client.end_date > midMonth;
+  return inFirstHalf && inSecondHalf ? 1 : 0.5;
+}
+
+/** Whether a client has ended before the given day (their end date still counts). */
+export function hasEndedBy(client: Client, dateIso: string): boolean {
+  return Boolean(client.end_date && client.end_date < dateIso);
 }
 
 export type CalendarHoursInput = {

@@ -110,6 +110,7 @@ export function ClientForm({
       ? client.start_date
       : todayIso(),
   );
+  const [endDateInput, setEndDateInput] = useState(client?.end_date ?? "");
   const [billingModel, setBillingModel] = useState<BillingModel>(
     client?.billing_model ?? "hourly",
   );
@@ -187,6 +188,7 @@ export function ClientForm({
       id: client?.id,
       name,
       startDateInput,
+      endDateInput,
       billingModel,
       currency,
       hourlyRateInput,
@@ -323,6 +325,17 @@ export function ClientForm({
                   value={startDateInput}
                   onChange={(e) => setStartDateInput(e.target.value)}
                   helperText="A month this client starts mid-way through bills half the retainer if it falls after the 15th, full otherwise. No earlier months are billed."
+                />
+
+                <TextField
+                  label="End date"
+                  type="date"
+                  optional
+                  min={startDateInput || undefined}
+                  value={endDateInput}
+                  onChange={(e) => setEndDateInput(e.target.value)}
+                  onClear={endDateInput ? () => setEndDateInput("") : undefined}
+                  helperText="The last day you work for this client. That month bills half the retainer if it falls on or before the 15th, full otherwise. No later months are billed."
                 />
 
                 <LabeledSelect

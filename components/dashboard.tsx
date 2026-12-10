@@ -11,7 +11,7 @@ import {
   localYearMonth,
   todayIso,
 } from "@/lib/dates";
-import { monthActivityFraction } from "@/lib/billing";
+import { hasEndedBy, monthActivityFraction } from "@/lib/billing";
 import { getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
 import { LOGO_VIEWBOX, LOGO_PATHS } from "@/lib/invoices/logo";
 import { ClientList } from "@/components/client-list";
@@ -168,6 +168,19 @@ export function Dashboard({
     [monthCalendarEvents, selectedDate],
   );
 
+  // No logging after a client's end date, but hours already there stay visible,
+  // since they still count toward the month.
+  const selectedDayClients = useMemo(
+    () =>
+      billableClients.filter(
+        (c) =>
+          !hasEndedBy(c, selectedDate) ||
+          selectedDayEntries.some((e) => e.client_id === c.id) ||
+          selectedDayCalendarEvents.some((e) => e.client_id === c.id && !e.excluded),
+      ),
+    [billableClients, selectedDate, selectedDayEntries, selectedDayCalendarEvents],
+  );
+
   return (
     <Toast.Provider>
       <div className={styles.page}>
@@ -198,7 +211,7 @@ export function Dashboard({
           <DayPanel
             key={selectedDate}
             selectedDate={selectedDate}
-            activeClients={billableClients}
+            activeClients={selectedDayClients}
             dayEntries={selectedDayEntries}
             dayCalendarEvents={selectedDayCalendarEvents}
             onSaved={handleEntriesSaved}

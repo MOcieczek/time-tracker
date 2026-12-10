@@ -127,7 +127,7 @@ export function DayPanel({
           {formatDayHeading(selectedDate)}
         </Text>
         <Text variant="muted" size="sm" style={{ display: "block" }}>
-          Add a client to start logging hours.
+          No active clients on this day.
         </Text>
       </div>
     );

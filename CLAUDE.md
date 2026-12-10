@@ -29,6 +29,7 @@ Meeting hours from the user's Google Calendar count toward client hours automati
   1. **Email** — an attendee or organizer address exactly matches a client's `emails` entry, or its domain matches a bare-domain entry (generic providers like gmail.com/outlook.com are skipped for domain matching; exact emails still count).
   2. **Title** — the client's name or an `aliases` entry appears as a whole-word match in the event title.
   3. More than one client matches either way → left unassigned ("ambiguous") for manual picking, never guessed.
+  - A client whose `end_date` is before the meeting's day is left out of matching.
 - **Skipped entirely** (not stored): all-day events, cancelled events, events the user declined, and events matching no client.
 - **Manual overrides stick across resync**: once a user assigns a client to an event (`matched_by = 'manual'`) or edits its hours (`hours_edited = true`), sync never overwrites that field again. `excluded = true` ("not this client") hides an event from the UI and protects it from being re-matched or deleted on resync.
 - **Scheduling**: a daily Vercel Cron job (`vercel.ts`, Hobby plan caps cron at once/day) plus an automatic resync at the start of every `generateMonthInvoices` call — there's no manual "Sync" button, so invoices always reflect the latest calendar hours regardless of when the cron last ran.

@@ -93,6 +93,8 @@ export type ClientFormInput = {
   id?: string;
   name: string;
   startDateInput: string;
+  /** Empty while the client is ongoing. */
+  endDateInput: string;
   billingModel: "hourly" | "retainer" | "retainer_plus_hours";
   currency: "SEK" | "EUR" | "USD";
   hourlyRateInput: string;
@@ -139,6 +141,14 @@ function buildClientPayload(input: ClientFormInput): {
   const startDate = input.startDateInput.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
     return { payload: {} as never, error: "Enter a valid start date." };
+  }
+
+  const endDate = input.endDateInput.trim();
+  if (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+    return { payload: {} as never, error: "Enter a valid end date." };
+  }
+  if (endDate && endDate < startDate) {
+    return { payload: {} as never, error: "The end date can't be before the start date." };
   }
 
   const hourlyRateMinor =
@@ -189,6 +199,7 @@ function buildClientPayload(input: ClientFormInput): {
     payload: {
       name,
       start_date: startDate,
+      end_date: endDate || null,
       billing_model: input.billingModel,
       currency: input.currency,
       hourly_rate_minor: hourlyRateMinor,

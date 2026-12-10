@@ -113,7 +113,7 @@ export function ClientList({
     return map;
   }, [rows]);
 
-  const inactiveCount = clients.filter((c) => !c.is_active).length;
+  const hiddenCount = clients.length - activeClients.length;
 
   return (
     <div className={styles.panel}>
@@ -182,9 +182,9 @@ export function ClientList({
         </div>
       ) : null}
 
-      {inactiveCount > 0 ? (
+      {hiddenCount > 0 ? (
         <Text variant="muted" size="xs" style={{ marginTop: "var(--sk-space-2)" }}>
-          {inactiveCount} inactive client{inactiveCount === 1 ? "" : "s"} hidden.
+          {hiddenCount} client{hiddenCount === 1 ? "" : "s"} not active this month.
         </Text>
       ) : null}
 

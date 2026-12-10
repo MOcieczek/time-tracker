@@ -82,6 +82,7 @@ export type Database = {
           created_at: string
           currency: Database["public"]["Enums"]["currency_code"]
           customer_number: number | null
+          end_date: string | null
           emails: string[]
           hourly_rate_minor: number | null
           id: string
@@ -111,6 +112,7 @@ export type Database = {
           created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]
           customer_number?: number | null
+          end_date?: string | null
           emails?: string[]
           hourly_rate_minor?: number | null
           id?: string
@@ -140,6 +142,7 @@ export type Database = {
           created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]
           customer_number?: number | null
+          end_date?: string | null
           emails?: string[]
           hourly_rate_minor?: number | null
           id?: string
