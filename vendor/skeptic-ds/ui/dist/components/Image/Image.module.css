@@ -1,0 +1,35 @@
+/* A content-image slot with no fixed size of its own (COMPOSITION.md §10) —
+   size it through a wrapping Stack/div with a fixed height/width. The grey
+   box shows behind the image while it loads, and on its own as the empty
+   state. */
+.Root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--sk-color-bg-subtle);
+}
+
+.Root[data-radius="none"] { border-radius: 0; }
+.Root[data-radius="md"] { border-radius: var(--sk-radius-md); }
+.Root[data-radius="lg"] { border-radius: var(--sk-radius-lg); }
+.Root[data-radius="xl"] { border-radius: var(--sk-radius-xl); }
+.Root[data-radius="xxl"] { border-radius: var(--sk-radius-xxl); }
+.Root[data-radius="full"] { border-radius: var(--sk-radius-full); }
+
+.Image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.Root[data-fit="cover"] .Image { object-fit: cover; }
+.Root[data-fit="contain"] .Image { object-fit: contain; }
+
+.Icon {
+  color: var(--sk-color-fg-muted);
+  flex-shrink: 0;
+}

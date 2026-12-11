@@ -1,0 +1,107 @@
+.Root {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-6);
+  padding: var(--sk-space-5) var(--sk-space-6);
+  box-sizing: border-box;
+  border-radius: var(--sk-radius-xl);
+  background-color: transparent;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+/* Cancels the inline padding; see the `bleed` prop. */
+.Root[data-bleed] {
+  margin-inline: calc(-1 * var(--sk-space-6));
+}
+
+.Root:hover,
+.Root:focus-within {
+  background-color: var(--sk-color-bg-subtle);
+}
+
+.Content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+/* A list-row title must truncate, never wrap (COMPOSITION.md §14). */
+.Title {
+  display: block;
+  font: var(--sk-typography-body-lg-medium);
+  color: var(--sk-color-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Subtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-3);
+  color: var(--sk-color-fg-muted);
+}
+
+/* Like the title, text truncates rather than wraps. */
+:is(.Subtitle, .Details) > [data-slot="text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.Details > [aria-hidden] { flex-shrink: 0; }
+
+/* Lives inside .Subtitle — joins multiple facts with a muted dot, reusing
+   .Subtitle's own flex row and gap for the spacing around each dot. */
+.Details {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-3);
+  min-width: 0;
+}
+
+/* Unlike .Actions below, always visible — a thumbnail, a Badge, a count, a
+   plain Button that isn't a hover-reveal action. */
+.Trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-3);
+  flex-shrink: 0;
+  max-width: 50%;
+}
+
+/* Flush together — each ghost Button already carries its own padding
+   (COMPOSITION.md §6) — and hidden until the row is hovered or an action
+   inside it has focus, so a resting row stays text-only. */
+.Actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  max-width: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+.Root:hover .Actions,
+.Root:focus-within .Actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Root,
+  .Actions {
+    transition: none;
+  }
+}
+
+/* No hover to reveal them with on a touch screen, so always show them. */
+@media (hover: none) {
+  .Actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

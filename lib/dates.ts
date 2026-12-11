@@ -79,52 +79,34 @@ export function addDaysIso(isoDate: string, days: number): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
-export function formatDayHeading(isoDate: string): string {
+/** The calendar date as a local `Date`, which is what the date picker works with. */
+export function isoToDate(isoDate: string): Date {
   const [y, m, d] = isoDate.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: "UTC",
-  }).format(date);
-  const monthDay = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-  return `${weekday} ${monthDay}`;
+  return new Date(y, m - 1, d);
 }
 
-export type CalendarDay = {
-  iso: string;
-  day: number;
-  inMonth: boolean;
-};
+/** The reverse of `isoToDate`. */
+export function dateToIso(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
-/** Monday-first day grid covering the full weeks of the given month. */
-export function buildMonthGrid(year: number, month: number): CalendarDay[] {
-  const first = new Date(Date.UTC(year, month - 1, 1));
-  const firstWeekday = (first.getUTCDay() + 6) % 7; // 0 = Monday
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const prevDaysInMonth = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+/** "10 December", with the year when it isn't the year of `todayIsoDate`. */
+export function formatDayMonth(isoDate: string, todayIsoDate: string): string {
+  const sameYear = isoDate.slice(0, 4) === todayIsoDate.slice(0, 4);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: sameYear ? undefined : "numeric",
+  }).format(isoToDate(isoDate));
+}
 
-  const days: CalendarDay[] = [];
-
-  for (let i = firstWeekday - 1; i >= 0; i--) {
-    const day = prevDaysInMonth - i;
-    const { year: y, month: m } = addMonths(year, month, -1);
-    days.push({ iso: `${y}-${pad(m)}-${pad(day)}`, day, inMonth: false });
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    days.push({ iso: `${year}-${pad(month)}-${pad(day)}`, day, inMonth: true });
-  }
-
-  while (days.length % 7 !== 0) {
-    const nextIndex = days.length - (firstWeekday + daysInMonth);
-    const day = nextIndex + 1;
-    const { year: y, month: m } = addMonths(year, month, 1);
-    days.push({ iso: `${y}-${pad(m)}-${pad(day)}`, day, inMonth: false });
-  }
-
-  return days;
+/** "Today, 10 December", "Yesterday, 9 December", "Tuesday, 8 December". */
+export function formatDayTitle(isoDate: string, todayIsoDate: string): string {
+  const day =
+    isoDate === todayIsoDate
+      ? "Today"
+      : isoDate === addDaysIso(todayIsoDate, -1)
+        ? "Yesterday"
+        : new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(isoToDate(isoDate));
+  return `${day}, ${formatDayMonth(isoDate, todayIsoDate)}`;
 }

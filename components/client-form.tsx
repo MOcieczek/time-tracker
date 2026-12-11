@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Building, Check, NavArrowDown, Xmark } from "iconoir-react";
+import { Check, NavArrowDown, Xmark } from "iconoir-react";
 import {
   Button,
+  DateField,
   Drawer,
   Icon,
   Select,
@@ -11,11 +12,11 @@ import {
   Stack,
   Text,
   TextField,
-  Thumbnail,
 } from "@skeptic-ds/ui";
 import type { Tables } from "@/lib/database.types";
 import { createClientRecord, fetchSiteIcon, updateClientRecord } from "@/app/actions";
-import { todayIso } from "@/lib/dates";
+import { dateToIso, isoToDate, todayIso } from "@/lib/dates";
+import { ClientThumbnail } from "@/components/client-thumbnail";
 import styles from "@/components/client-form.module.css";
 
 type Client = Tables<"clients">;
@@ -58,7 +59,7 @@ function LabeledSelect<T extends string>({
 }) {
   return (
     <div className={styles.field}>
-      <Text className={styles.fieldLabel}>{label}</Text>
+      <Text variant="muted" className={styles.fieldLabel}>{label}</Text>
       <Select.Root
         items={items}
         value={value}
@@ -268,12 +269,7 @@ export function ClientForm({
               <Stack direction="column" gap="6">
                 <Stack direction="column" gap="2">
                   <Stack direction="row" align="center" gap="4">
-                    <Thumbnail.Root size="lg" shape="square" aria-label={name || "Client logo"}>
-                      {logoUrl ? <Thumbnail.Image src={logoUrl} alt="" /> : null}
-                      <Thumbnail.Fallback>
-                        <Building />
-                      </Thumbnail.Fallback>
-                    </Thumbnail.Root>
+                    <ClientThumbnail id={client?.id ?? ""} name={name} logoUrl={logoUrl} />
                     <Stack direction="row" align="end" gap="2" style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <TextField
@@ -294,7 +290,7 @@ export function ClientForm({
                     </Stack>
                   </Stack>
                   {logoError ? (
-                    <Text variant="danger" size="xs">
+                    <Text variant="danger" size="sm">
                       {logoError}
                     </Text>
                   ) : null}
@@ -318,23 +314,24 @@ export function ClientForm({
                   onChange={(e) => setName(e.target.value)}
                 />
 
-                <TextField
+                <DateField
                   label="Start date"
-                  type="date"
                   required
-                  value={startDateInput}
-                  onChange={(e) => setStartDateInput(e.target.value)}
+                  locale="en-GB"
+                  weekStartsOn={1}
+                  value={startDateInput ? isoToDate(startDateInput) : null}
+                  onValueChange={(date) => setStartDateInput(date ? dateToIso(date) : "")}
                   helperText="A month this client starts mid-way through bills half the retainer if it falls after the 15th, full otherwise. No earlier months are billed."
                 />
 
-                <TextField
+                <DateField
                   label="End date"
-                  type="date"
                   optional
-                  min={startDateInput || undefined}
-                  value={endDateInput}
-                  onChange={(e) => setEndDateInput(e.target.value)}
-                  onClear={endDateInput ? () => setEndDateInput("") : undefined}
+                  locale="en-GB"
+                  weekStartsOn={1}
+                  min={startDateInput ? isoToDate(startDateInput) : undefined}
+                  value={endDateInput ? isoToDate(endDateInput) : null}
+                  onValueChange={(date) => setEndDateInput(date ? dateToIso(date) : "")}
                   helperText="The last day you work for this client. That month bills half the retainer if it falls on or before the 15th, full otherwise. No later months are billed."
                 />
 
@@ -499,7 +496,7 @@ export function ClientForm({
               </Stack>
 
               {error ? (
-                <Text variant="danger" size="xs">
+                <Text variant="danger" size="sm">
                   {error}
                 </Text>
               ) : null}

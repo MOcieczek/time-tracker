@@ -1,9 +1,16 @@
 export const meta = {
     name: "Switch",
-    description: "A control that indicates whether a setting is on or off, built on Base UI's Switch primitive.",
+    description: "Turns a setting on or off straight away.",
     wraps: "@base-ui/react/switch",
+    category: "input",
     parts: ["Switch"],
-    props: {},
+    props: {
+        checked: "boolean (controlled)",
+        defaultChecked: "boolean (default false)",
+        onCheckedChange: "(checked: boolean) => void",
+        name: "string",
+        disabled: "boolean (default false)",
+    },
     dataAttributes: [
         "data-slot=switch",
         "data-slot=switch-thumb",
@@ -17,6 +24,8 @@ export const meta = {
     ],
     componentTokens: [],
     examplesFile: "Switch.examples.tsx",
+    thumbnailExample: "Standalone",
+    defaultSpec: { part: "Switch" },
     usage: {
         do: ["Wrap it in a <label> or Field.Label for an accessible name."],
         dont: ["Don't use Switch for a binary choice that submits a form on its own — prefer Checkbox there."],

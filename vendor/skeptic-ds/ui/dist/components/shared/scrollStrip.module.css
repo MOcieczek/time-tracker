@@ -1,0 +1,35 @@
+/* A row of choices that scrolls sideways when it doesn't fit, shared by
+   Tabs.List and ToggleGroup. The edge with more behind it fades out, where the
+   browser supports scroll-driven animations. */
+.strip {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.strip > * { flex-shrink: 0; }
+
+@supports (animation-timeline: scroll()) {
+  .strip {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    --fade-to: right;
+    mask-image: linear-gradient(
+      to var(--fade-to),
+      transparent,
+      #000 var(--fade-start) calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: sk-strip-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+  .strip:dir(rtl) { --fade-to: left; }
+}
+
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@keyframes sk-strip-fade {
+  0% { --fade-start: 0px; --fade-end: 24px; }
+  10%, 90% { --fade-start: 24px; --fade-end: 24px; }
+  100% { --fade-start: 24px; --fade-end: 0px; }
+}

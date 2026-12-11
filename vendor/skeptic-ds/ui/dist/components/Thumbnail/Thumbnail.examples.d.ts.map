@@ -1,1 +1,1 @@
-{"version":3,"file":"Thumbnail.examples.d.ts","sourceRoot":"","sources":["../../../src/components/Thumbnail/Thumbnail.examples.tsx"],"names":[],"mappings":"AAOA,wBAAgB,KAAK,gCA6BpB;AAED,wBAAgB,WAAW,gCAO1B;AAED,wBAAgB,YAAY,gCAQ3B;AAED,wBAAgB,gBAAgB,gCAM/B"}
+{"version":3,"file":"Thumbnail.examples.d.ts","sourceRoot":"","sources":["../../../src/components/Thumbnail/Thumbnail.examples.tsx"],"names":[],"mappings":"AAIA,2CAA2C;AAC3C,wBAAgB,OAAO,gCAEtB;AAED,wBAAgB,KAAK,gCASpB;AAED,wBAAgB,YAAY,gCAQ3B;AAED,wBAAgB,gBAAgB,gCAM/B;AAED,wBAAgB,MAAM,gCAgBrB"}

@@ -1,22 +1,32 @@
 import * as React from "react";
-import { useRender } from "@base-ui/react/use-render";
+import type { useRender } from "@base-ui/react/use-render";
 export interface TextFieldProps extends Omit<useRender.ComponentProps<"input">, "size"> {
-    /** The visible label, shown above the field. */
     label?: React.ReactNode;
-    /** Shows a trailing "Optional" marker in the label row. @default false */
-    optional?: boolean;
-    /** Tooltip content for the info icon next to the label. Omit to hide the icon. */
+    /** Shows a trailing "Optional" marker in the label row; pass your own text to replace the word. @default false */
+    optional?: React.ReactNode;
+    /** Shows an info button next to the label that reveals this text. */
     infoText?: React.ReactNode;
-    /** Shown below the field when `error` is false (or absent). */
+    /** Accessible name of the info button. @default "More info" */
+    infoLabel?: string;
+    /** Helper text below the field. Replaced by `errorMessage` when `error` is true. */
     helperText?: React.ReactNode;
-    /** @default false */
+    /** Marks the field invalid. A surrounding `Form`'s `errors` and native validation do so on their own. @default false */
     error?: boolean;
-    /** Shown below the field, in place of `helperText`, when `error` is true. */
     errorMessage?: React.ReactNode;
-    /** A leading icon (e.g. a calendar glyph for a date field). */
+    /** A leading icon inside the box. */
     icon?: React.ReactNode;
-    /** Called when the trailing clear button is activated. Omit to hide the button. */
+    /** Something at the end of the box: a unit, or a small ghost `Button`. */
+    trailing?: React.ReactNode;
+    /** Shows a trailing clear button that calls this. */
     onClear?: () => void;
+    /** Accessible name of the clear button. @default "Clear" */
+    clearLabel?: string;
 }
+/**
+ * A complete labelled text field, assembled from `Field`. Use `Field` itself
+ * for a layout this doesn't cover; don't wrap one in the other.
+ *
+ * `className` and `style` apply to the whole field, every other prop to the `<input>`.
+ */
 export declare const TextField: React.ForwardRefExoticComponent<Omit<TextFieldProps, "ref"> & React.RefAttributes<HTMLInputElement>>;
 //# sourceMappingURL=TextField.d.ts.map

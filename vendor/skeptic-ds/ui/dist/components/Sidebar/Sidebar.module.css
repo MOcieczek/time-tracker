@@ -1,0 +1,65 @@
+.Root {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 240px;
+  max-width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--sk-radius-xl);
+  background-color: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-md);
+  color: var(--sk-color-fg);
+}
+
+.Header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sk-space-4);
+  min-height: calc(var(--sk-size-control-md) + var(--sk-space-8));
+  box-sizing: border-box;
+  padding: var(--sk-space-4);
+}
+
+/* Pushed apart: the first Nav at the top, the second at the bottom. */
+.Content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sk-space-8);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sk-space-4);
+}
+
+.Footer {
+  flex-shrink: 0;
+  padding: var(--sk-space-5) var(--sk-space-4);
+  border-top: 1px solid var(--sk-color-border-subtle);
+}
+
+.Button {
+  composes: row from "../shared/navRow.module.css";
+  flex: 1;
+}
+/* Open: stays lit while its menu is. */
+.Button[data-popup-open] { background-color: var(--sk-color-surface-subtle); }
+/* The button that hides the sidebar, softer than the name beside it. */
+.Header > [data-slot="button"] { color: var(--sk-color-fg-muted); }
+
+/* Room around a 32px picture. */
+.Header > .Button { min-height: calc(var(--sk-space-10) + var(--sk-space-2)); }
+
+.ButtonText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sk-space-2);
+  min-width: 0;
+}
+.Button[data-indicator="dots"] .ButtonText { justify-content: space-between; }
+.Label { composes: label from "../shared/navRow.module.css"; }
+.Indicator { color: var(--sk-color-fg-muted); }

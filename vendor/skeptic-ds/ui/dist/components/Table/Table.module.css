@@ -1,0 +1,86 @@
+.Container {
+  width: 100%;
+  overflow-x: auto;
+}
+.Container:focus-visible {
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: calc(var(--sk-ring-width) * -1);
+}
+
+.Table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg);
+}
+
+.HeaderCell,
+.Cell {
+  padding: var(--sk-space-5) var(--sk-space-6);
+  border-bottom: 1px solid var(--sk-color-border-subtle);
+  text-align: start;
+}
+/* A table that is too wide scrolls instead of breaking up words. */
+.Cell,
+.Cell [data-slot="text"] { overflow-wrap: break-word; }
+
+.HeaderCell {
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg-muted);
+  white-space: nowrap;
+}
+
+.HeaderCell[data-align="end"],
+.Cell[data-align="end"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.Body .Row {
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Body .Row:hover { background-color: var(--sk-color-bg-subtle); }
+.Body .Row[data-selected] { background-color: var(--sk-color-accent); }
+
+.Sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  padding: 0;
+  border: none;
+  border-radius: var(--sk-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* The whole height of the header is the target. */
+.Sort::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sk-space-5)) calc(-1 * var(--sk-space-4));
+}
+.Sort:hover { color: var(--sk-color-fg); }
+.Sort:focus-visible {
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: var(--sk-ring-offset);
+}
+
+/* The arrow keeps its space, so a column doesn't move when it's sorted. */
+.SortIcon { opacity: 0; }
+.Sort:hover .SortIcon,
+.Sort:focus-visible .SortIcon { opacity: 0.5; }
+.HeaderCell:is([data-sort="ascending"], [data-sort="descending"]) { color: var(--sk-color-fg); }
+.HeaderCell:is([data-sort="ascending"], [data-sort="descending"]) .SortIcon { opacity: 1; }
+@media (hover: none) {
+  .HeaderCell[data-sort="none"] .SortIcon { opacity: 0.5; }
+}
+
+/* High-contrast mode drops background colours, so outline the row instead. */
+@media (forced-colors: active) {
+  .Body .Row[data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

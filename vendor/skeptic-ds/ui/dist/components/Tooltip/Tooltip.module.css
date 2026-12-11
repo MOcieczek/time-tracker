@@ -1,0 +1,39 @@
+.Positioner { z-index: var(--sk-z-index-popover); }
+
+.Popup {
+  box-sizing: border-box;
+  max-width: min(280px, var(--available-width));
+  overflow-wrap: anywhere;
+  font: var(--sk-typography-caption);
+  color: var(--sk-color-fg-on-contrast);
+  background-color: var(--sk-color-surface-contrast);
+  padding-block: var(--sk-space-3);
+  padding-inline: var(--sk-space-4);
+  border-radius: var(--sk-radius-lg);
+  box-shadow: var(--sk-shadow-md);
+  transition: opacity var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Title {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-4);
+  font: var(--sk-typography-caption-medium);
+}
+.Description { color: var(--sk-color-fg-inverse-muted); }
+/* A light pill on the dark popup, and the other way round in dark mode. */
+.Detail {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: var(--sk-space-4);
+  border-radius: var(--sk-radius-full);
+  background-color: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
+.Popup[data-starting-style],
+.Popup[data-ending-style] { opacity: 0; }
+
+/* High-contrast mode drops shadows and background colours, so draw the edge. */
+@media (forced-colors: active) {
+  .Popup { border: 1px solid CanvasText; }
+}

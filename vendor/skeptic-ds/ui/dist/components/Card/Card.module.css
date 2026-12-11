@@ -1,0 +1,97 @@
+/* A flat bordered container — border only, never a shadow (COMPOSITION.md
+   §3: "a flat card resting directly on the page canvas uses a border only,
+   never a shadow" — the nested, one-radius-down use at §9 follows the same
+   flat recipe, just at --sk-radius-xl instead of --sk-radius-xxl). */
+.Card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-6);
+  padding: var(--sk-space-6);
+  border: 1px solid var(--sk-color-border-subtle);
+  background-color: var(--sk-color-surface);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.Card[data-orientation="horizontal"] {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.Card[data-radius="xxl"] { border-radius: var(--sk-radius-xxl); }
+.Card[data-radius="xl"] { border-radius: var(--sk-radius-xl); }
+
+/* Bleeds out through the Card's own padding (negative margin equal to it on
+   the three sides it touches) so the media fills edge to edge, then clips
+   to only the card corners it sits in. */
+.Media {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* A faint tint over the image, so a light image's edge still reads against
+   the card's own surface. */
+.Media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--sk-color-media-overlay);
+  pointer-events: none;
+}
+
+.Card[data-orientation="vertical"] > .Media {
+  margin: calc(var(--sk-space-6) * -1) calc(var(--sk-space-6) * -1) 0;
+}
+.Card[data-orientation="horizontal"] > .Media {
+  margin: calc(var(--sk-space-6) * -1) 0 calc(var(--sk-space-6) * -1) calc(var(--sk-space-6) * -1);
+  align-self: stretch;
+}
+
+.Card[data-orientation="vertical"][data-radius="xxl"] > .Media {
+  border-start-start-radius: var(--sk-radius-xxl);
+  border-start-end-radius: var(--sk-radius-xxl);
+}
+.Card[data-orientation="vertical"][data-radius="xl"] > .Media {
+  border-start-start-radius: var(--sk-radius-xl);
+  border-start-end-radius: var(--sk-radius-xl);
+}
+.Card[data-orientation="horizontal"][data-radius="xxl"] > .Media {
+  border-start-start-radius: var(--sk-radius-xxl);
+  border-end-start-radius: var(--sk-radius-xxl);
+}
+.Card[data-orientation="horizontal"][data-radius="xl"] > .Media {
+  border-start-start-radius: var(--sk-radius-xl);
+  border-end-start-radius: var(--sk-radius-xl);
+}
+
+/* Text group: title, description, meta, 8px apart. */
+.Content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-4);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.Title,
+.Description,
+.Meta {
+  margin: 0;
+}
+
+.Title {
+  font: var(--sk-typography-body-lg-medium);
+  color: var(--sk-color-fg);
+}
+
+.Description {
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg);
+}
+
+.Meta {
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg-subtle);
+}

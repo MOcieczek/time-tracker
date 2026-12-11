@@ -1,7 +1,8 @@
 export const meta = {
     name: "Field",
-    description: "Compound component wrapping Base UI's Field primitive: groups a control with its label, description, and validation error.",
+    description: "Groups a control with its label, description and error, and connects them for screen readers.",
     wraps: "@base-ui/react/field",
+    category: "input",
     parts: [
         "Field.Root",
         "Field.Label",
@@ -12,7 +13,14 @@ export const meta = {
         "Field.Error",
         "Field.Item",
     ],
-    props: {},
+    props: {
+        "Field.Root name": "string — identifies the field in a Form",
+        "Field.Root invalid": "boolean",
+        "Field.Root disabled": "boolean (default false)",
+        "Field.Root validate": "(value, formValues) => string | string[] | null",
+        "Field.Root validationMode": ["onSubmit", "onBlur", "onChange"],
+        "Field.Error match": "true or a validity state, e.g. \"valueMissing\" — when to show this message",
+    },
     dataAttributes: [
         "data-slot=field",
         "data-slot=field-label",
@@ -32,6 +40,11 @@ export const meta = {
     ],
     componentTokens: [],
     examplesFile: "Field.examples.tsx",
+    thumbnailExample: "Basic",
+    defaultSpec: {
+        part: "Field.Root",
+        children: [{ part: "Field.Label" }, { part: "Field.Control" }, { part: "Field.Description" }],
+    },
     usage: {
         do: [
             "Use Field.Item to group a single checkbox/radio with its own label inside a CheckboxGroup/RadioGroup.",

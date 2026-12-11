@@ -1,7 +1,8 @@
 export const meta = {
     name: "Icon",
-    description: "Sizes an arbitrary SVG to the Skeptic DS icon scale and handles its accessibility: decorative (aria-hidden) by default, or `role=\"img\"` + `aria-label` when given a `label`.",
+    description: "Sizes an SVG icon and takes care of its accessibility: hidden from screen readers unless it has a `label`.",
     wraps: null,
+    category: "display",
     parts: ["Icon"],
     props: {
         size: ["sm", "md", "lg"],
@@ -10,6 +11,8 @@ export const meta = {
     dataAttributes: ["data-slot=icon", "data-size"],
     componentTokens: [],
     examplesFile: "Icon.examples.tsx",
+    thumbnailExample: "Labeled",
+    defaultSpec: { part: "Icon" },
     usage: {
         do: [
             "Pass `label` when the icon is the only content conveying meaning (e.g. inside an icon-only `Button`).",

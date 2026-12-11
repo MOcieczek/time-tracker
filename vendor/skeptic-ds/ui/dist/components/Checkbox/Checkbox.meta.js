@@ -1,14 +1,12 @@
 export const meta = {
     name: "Checkbox",
-    description: "A single checkbox, built on Base UI's Checkbox primitive, with a built-in check/dash indicator.",
+    description: "A box to tick, for choices that don't depend on each other. Can also show a mixed state.",
     wraps: "@base-ui/react/checkbox",
+    category: "input",
     parts: ["Checkbox"],
-    props: {
-        shape: ["square", "circle"],
-    },
+    props: {},
     dataAttributes: [
         "data-slot=checkbox",
-        "data-shape",
         "data-checked",
         "data-unchecked",
         "data-indeterminate",
@@ -20,10 +18,11 @@ export const meta = {
     ],
     componentTokens: [],
     examplesFile: "Checkbox.examples.tsx",
+    thumbnailExample: "Standalone",
+    defaultSpec: { part: "Checkbox" },
     usage: {
         do: [
             "Wrap it in a <label> or Field.Label for an accessible name.",
-            "Use shape=\"circle\" for Figma's \"Rounded Checkbox\" — e.g. a selectable item/task row.",
         ],
         dont: ["Don't use a raw Base UI Checkbox.Root in product code — this already provides the indicator."],
     },

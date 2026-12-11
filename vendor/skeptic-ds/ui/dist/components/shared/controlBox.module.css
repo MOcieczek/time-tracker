@@ -1,0 +1,34 @@
+/* The filled box shared by every control that is more than a bare input:
+   TextField, RichTextarea and Search. The control inside has no style of its own. */
+.box {
+  box-sizing: border-box;
+  background-color: var(--sk-color-surface-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-lg);
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.box:hover:not(:has(.control:disabled)) { background-color: var(--sk-color-accent); }
+.box:has(.control:focus-visible) {
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-border-emphasis);
+}
+.box:has(.control[data-invalid]) {
+  background-color: var(--sk-color-surface);
+  border-color: var(--sk-color-danger);
+}
+.box:has(.control:disabled) { opacity: 0.5; }
+
+.control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: var(--sk-typography-body-lg);
+  color: var(--sk-color-fg);
+}
+.control::placeholder { color: var(--sk-color-fg-subtle); }
+.control:disabled { cursor: not-allowed; }

@@ -12,12 +12,18 @@ export interface DropzoneProps extends Omit<useRender.ComponentProps<"div">, "on
     /** Marks the drop target invalid; shows `errorMessage` in place of the hint/description. */
     error?: boolean;
     errorMessage?: React.ReactNode;
-    /** Forwarded to the hidden file input. */
+    /** Shown while files are dragged over the target. @default "Drop files to upload" */
+    activeMessage?: React.ReactNode;
+    /** File types to take, as in `<input accept>`. Other files are rejected. */
     accept?: string;
-    /** @default true */
+    /** When `false`, only the first file is taken and the rest are rejected. @default true */
     multiple?: boolean;
     /** Called with the chosen files, from either a drop or the file picker. */
     onFilesSelected?: (files: FileList) => void;
+    /** Called with the files that weren't taken, because of `accept` or `multiple`. */
+    onFilesRejected?: (files: File[]) => void;
+    /** The message shown under the target about rejected files. @default "Not added: " and their names */
+    getRejectedMessage?: (files: File[]) => React.ReactNode;
 }
 export type DropzoneFileStatus = "uploading" | "uploaded" | "error";
 export interface DropzoneFileItemProps extends useRender.ComponentProps<"div"> {
@@ -27,9 +33,14 @@ export interface DropzoneFileItemProps extends useRender.ComponentProps<"div"> {
     status?: DropzoneFileStatus;
     /** 0–100; shown while `status` is `"uploading"`. */
     progress?: number;
+    /** @default "Upload failed" */
     errorMessage?: React.ReactNode;
-    /** Called when the remove action is activated (hidden while uploading). */
+    /** Called when the remove action is activated. Omit to hide it; also hidden while uploading. */
     onRemove?: () => void;
+    /** Accessible name of the remove button. @default "Remove " and the file name */
+    removeLabel?: string;
+    /** Accessible name of the upload progress. @default "Uploading " and the file name */
+    uploadingLabel?: string;
 }
 /** The drop target itself; `Dropzone.FileItem` lists the files chosen through it. */
 export declare const Dropzone: React.ForwardRefExoticComponent<Omit<DropzoneProps, "ref"> & React.RefAttributes<HTMLDivElement>> & {

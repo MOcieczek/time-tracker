@@ -1,0 +1,11 @@
+/* Turns `data-color` into the matching saturated swatch pair, shared by every
+   part that fills itself with one (COMPOSITION.md §13). */
+.swatch[data-color="gray"] { --swatch-bg: var(--sk-color-swatch-gray-bg); --swatch-fg: var(--sk-color-swatch-gray-fg); }
+.swatch[data-color="red"] { --swatch-bg: var(--sk-color-swatch-red-bg); --swatch-fg: var(--sk-color-swatch-red-fg); }
+.swatch[data-color="green"] { --swatch-bg: var(--sk-color-swatch-green-bg); --swatch-fg: var(--sk-color-swatch-green-fg); }
+.swatch[data-color="yellow"] { --swatch-bg: var(--sk-color-swatch-yellow-bg); --swatch-fg: var(--sk-color-swatch-yellow-fg); }
+.swatch[data-color="blue"] { --swatch-bg: var(--sk-color-swatch-blue-bg); --swatch-fg: var(--sk-color-swatch-blue-fg); }
+.swatch[data-color="purple"] { --swatch-bg: var(--sk-color-swatch-purple-bg); --swatch-fg: var(--sk-color-swatch-purple-fg); }
+.swatch[data-color="pink"] { --swatch-bg: var(--sk-color-swatch-pink-bg); --swatch-fg: var(--sk-color-swatch-pink-fg); }
+.swatch[data-color="teal"] { --swatch-bg: var(--sk-color-swatch-teal-bg); --swatch-fg: var(--sk-color-swatch-teal-fg); }
+.swatch[data-color="orange"] { --swatch-bg: var(--sk-color-swatch-orange-bg); --swatch-fg: var(--sk-color-swatch-orange-fg); }

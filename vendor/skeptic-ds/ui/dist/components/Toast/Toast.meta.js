@@ -1,7 +1,8 @@
 export const meta = {
     name: "Toast",
-    description: "Compound component wrapping Base UI's Toast primitive for transient notifications. A dark, pill-shaped surface that stays visually the same in light and dark app themes. v1 covers Provider/Portal/Viewport/Root/Content/Title/Description/Action/Close plus the useToastManager hook; Positioner/Arrow (anchored toasts) are deferred (no current product need).",
+    description: "A short message that appears over the page and goes away by itself. For one that stays, use Notice.",
     wraps: "@base-ui/react/toast",
+    category: "overlay",
     parts: [
         "Toast.Provider",
         "Toast.Portal",
@@ -13,7 +14,12 @@ export const meta = {
         "Toast.Action",
         "Toast.Close",
     ],
-    props: {},
+    props: {
+        "Toast.Provider timeout": "number — ms before a toast closes (default 5000)",
+        "Toast.Provider limit": "number — most toasts shown at once (default 3)",
+        "Toast.Provider toastManager": "from createToastManager(), to add toasts outside React",
+        "Toast.Root toast": "the toast object from useToastManager().toasts (required)",
+    },
     dataAttributes: [
         "data-slot=toast-viewport",
         "data-slot=toast",
@@ -28,8 +34,31 @@ export const meta = {
         "data-limited",
         "data-swipe-direction",
     ],
-    componentTokens: ["--sk-color-surface-contrast", "--sk-color-fg-on-contrast", "--sk-shadow-overlay"],
+    componentTokens: ["--sk-color-surface-contrast", "--sk-color-fg-on-contrast", "--sk-shadow-lg"],
     examplesFile: "Toast.examples.tsx",
+    thumbnailExample: "Default",
+    defaultSpec: {
+        part: "Toast.Provider",
+        children: [
+            {
+                part: "Toast.Portal",
+                children: [
+                    {
+                        part: "Toast.Viewport",
+                        children: [
+                            {
+                                part: "Toast.Root",
+                                children: [
+                                    { part: "Toast.Content", children: [{ part: "Toast.Description" }] },
+                                    { part: "Toast.Close" },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
     usage: {
         do: [
             "Call `add()` from `useToastManager()` to queue a toast; render the list from `toasts` inside a single `Toast.Viewport` per provider.",

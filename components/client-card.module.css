@@ -1,0 +1,21 @@
+.name {
+  min-width: 0;
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Doubled so they win over Text's own font. */
+.hours.hours {
+  font: var(--sk-typography-heading-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amount.amount {
+  font: var(--sk-typography-heading-3);
+  letter-spacing: var(--sk-letter-spacing-heading-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

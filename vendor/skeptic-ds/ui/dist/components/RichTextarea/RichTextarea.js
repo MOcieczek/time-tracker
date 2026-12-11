@@ -1,21 +1,27 @@
+"use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
-import { Bold, Code, Italic, Link, List, NumberedListLeft, Quote, Strikethrough, Underline } from "iconoir-react";
-import { Button } from "../Button/Button.js";
+import { Field as BaseField } from "@base-ui/react/field";
+import { Bold, Code, Italic, Link, List, NumberedListLeft, Quote, Strikethrough, Underline, } from "iconoir-react";
+import { Field } from "../Field/Field.js";
+import { Toolbar } from "../Toolbar/Toolbar.js";
 import styles from "./RichTextarea.module.css";
 const TOOLBAR_ACTIONS = [
-    { label: "Bold", Icon: Bold },
-    { label: "Italic", Icon: Italic },
-    { label: "Underline", Icon: Underline },
-    { label: "Strikethrough", Icon: Strikethrough },
-    { label: "Link", Icon: Link },
-    { label: "Numbered list", Icon: NumberedListLeft },
-    { label: "Bulleted list", Icon: List },
-    { label: "Quote", Icon: Quote },
-    { label: "Code", Icon: Code },
+    { action: "Bold", Icon: Bold },
+    { action: "Italic", Icon: Italic },
+    { action: "Underline", Icon: Underline },
+    { action: "Strikethrough", Icon: Strikethrough },
+    { action: "Link", Icon: Link },
+    { action: "Numbered list", Icon: NumberedListLeft },
+    { action: "Bulleted list", Icon: List },
+    { action: "Quote", Icon: Quote },
+    { action: "Code", Icon: Code },
 ];
-export const RichTextarea = React.forwardRef(function RichTextarea({ label, optional = false, helperText, error = false, errorMessage, onToolbarAction, id, disabled, className, ...otherProps }, forwardedRef) {
-    const generatedId = React.useId();
-    const textareaId = id ?? generatedId;
-    return (_jsxs("div", { className: styles.Root, "data-slot": "rich-textarea", children: [label ? (_jsxs("div", { className: styles.LabelRow, children: [_jsx("label", { htmlFor: textareaId, className: styles.LabelText, children: label }), optional ? _jsx("span", { className: styles.Optional, children: "Optional" }) : null] })) : null, _jsxs("div", { className: [styles.Box, className].filter(Boolean).join(" "), "data-error": error ? "" : undefined, "data-disabled": disabled ? "" : undefined, children: [_jsx("div", { className: styles.Toolbar, role: "toolbar", "aria-label": "Formatting", children: TOOLBAR_ACTIONS.map(({ label: actionLabel, Icon: ActionIcon }) => (_jsx(Button, { icon: true, label: actionLabel, variant: "ghost", size: "sm", disabled: disabled, onClick: () => onToolbarAction?.(actionLabel), children: _jsx(ActionIcon, {}) }, actionLabel))) }), _jsx("textarea", { ref: forwardedRef, id: textareaId, className: styles.Control, disabled: disabled, "aria-invalid": error || undefined, ...otherProps })] }), error && errorMessage ? (_jsx("p", { className: styles.ErrorMessage, children: errorMessage })) : helperText ? (_jsx("p", { className: styles.HelperText, children: helperText })) : null] }));
+/**
+ * A labelled textarea with a formatting toolbar. `className` and `style` apply
+ * to the whole field, every other prop to the `<textarea>`.
+ */
+export const RichTextarea = React.forwardRef(function RichTextarea({ label, optional = false, helperText, error = false, errorMessage, onToolbarAction, toolbarLabel = "Formatting", actionLabels, name, disabled, className, style, ...otherProps }, forwardedRef) {
+    const showErrorMessage = error && Boolean(errorMessage);
+    return (_jsxs(Field.Root, { className: [styles.Root, className].filter(Boolean).join(" "), style: style, "data-slot": "rich-textarea", name: name, disabled: disabled, invalid: error || undefined, children: [label ? (_jsxs("div", { className: styles.LabelRow, children: [_jsx(Field.Label, { children: label }), optional ? (_jsx(Field.Optional, { children: optional === true ? "Optional" : optional })) : null] })) : null, _jsxs("div", { className: styles.Box, children: [_jsx(Toolbar, { className: styles.Toolbar, "aria-label": toolbarLabel, disabled: disabled, children: TOOLBAR_ACTIONS.map(({ action, Icon: ActionIcon }) => (_jsx(Toolbar.Button, { icon: true, label: actionLabels?.[action] ?? action, onClick: () => onToolbarAction?.(action), children: _jsx(ActionIcon, {}) }, action))) }), _jsx(BaseField.Control, { ref: forwardedRef, render: _jsx("textarea", {}), "data-slot": "rich-textarea-input", ...otherProps, className: styles.Control })] }), helperText && !showErrorMessage ? (_jsx(Field.Description, { children: helperText })) : null, showErrorMessage ? _jsx(Field.Error, { match: true, children: errorMessage }) : _jsx(Field.Error, {})] }));
 });

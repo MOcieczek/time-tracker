@@ -1,9 +1,17 @@
 export const meta = {
     name: "Input",
-    description: "A single-line text input, built on Base UI's Input primitive. Works standalone, or wrapped in Field for a label/description/error.",
+    description: "A single-line text input. Put it in a Field to add a label and messages, or use TextField, which has them built in.",
     wraps: "@base-ui/react/input",
+    category: "input",
     parts: ["Input"],
-    props: {},
+    props: {
+        value: "string (controlled)",
+        defaultValue: "string",
+        onValueChange: "(value: string) => void",
+        type: "string — as on <input>",
+        placeholder: "string",
+        disabled: "boolean",
+    },
     dataAttributes: [
         "data-slot=input",
         "data-disabled",
@@ -16,6 +24,8 @@ export const meta = {
     ],
     componentTokens: [],
     examplesFile: "Input.examples.tsx",
+    thumbnailExample: "Standalone",
+    defaultSpec: { part: "Input" },
     usage: {
         do: ["Wrap it in Field when it needs a label, description, or validation error."],
         dont: ["Don't use a raw <input> in product code — this already handles Field integration."],

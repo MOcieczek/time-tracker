@@ -1,0 +1,36 @@
+/* A full-width row in a side panel: a Nav.Item, or a Sidebar.Button. 40px, with
+   a 24px icon or picture 12px before the label. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-5);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--sk-size-control-md);
+  margin: 0;
+  padding: 0 var(--sk-space-4);
+  border: 0;
+  border-radius: var(--sk-radius-lg);
+  background-color: transparent;
+  color: var(--sk-color-fg);
+  font: var(--sk-typography-body-medium);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.row:hover { background-color: var(--sk-color-surface-subtle); }
+.row:focus-visible {
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: calc(-1 * var(--sk-ring-width));
+}
+
+/* Cut short rather than wrapped (COMPOSITION.md §14). */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

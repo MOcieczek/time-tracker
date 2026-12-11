@@ -1,0 +1,8 @@
+.popup {
+  min-width: 240px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}

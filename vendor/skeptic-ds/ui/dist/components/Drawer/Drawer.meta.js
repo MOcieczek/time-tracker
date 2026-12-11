@@ -1,7 +1,8 @@
 export const meta = {
     name: "Drawer",
-    description: "Compound component wrapping Base UI's Dialog primitive (not Base UI's own Drawer primitive, which adds swipe-gesture support neither variant here needs). Two variants via Drawer.Popup's `variant` prop: `edge` (default) — full-height, flush right, backdrop, page-blocking, for a multi-section surface like plan/template settings (Figma's `Organisms / Drawer`: Header row, Tabs strip, stacked labelled sections); `floating` — inset from the viewport edges, rounded on all 4 corners, no backdrop, non-blocking, for a supplementary panel like a plan's insights/detail view the user can leave open alongside the page. See COMPOSITION.md for both layouts and for choosing Drawer vs Modal vs Popover.",
+    description: "A panel at the side of the screen. `edge`, the default, is full height with the page dimmed behind it, for a task with several sections. `floating` is inset and rounded, and leaves the page usable, for extra details.",
     wraps: "@base-ui/react/dialog",
+    category: "overlay",
     parts: [
         "Drawer.Root",
         "Drawer.Trigger",
@@ -29,18 +30,35 @@ export const meta = {
         "--sk-color-border-subtle",
         "--sk-radius-xxl",
         "--sk-radius-xl",
-        "--sk-shadow-level-3",
-        "--sk-shadow-level-2",
+        "--sk-shadow-lg",
+        "--sk-shadow-md",
         "--sk-z-index-modal",
-        "--sk-z-index-popover",
-        "--sk-typography-headline-medium",
+        "--sk-z-index-floating",
+        "--sk-typography-heading-2",
     ],
     examplesFile: "Drawer.examples.tsx",
+    thumbnailExample: "Standalone",
+    defaultSpec: {
+        part: "Drawer.Root",
+        children: [
+            {
+                part: "Drawer.Portal",
+                children: [
+                    { part: "Drawer.Backdrop" },
+                    {
+                        part: "Drawer.Popup",
+                        children: [{ part: "Drawer.Title" }, { part: "Drawer.Close" }],
+                    },
+                ],
+            },
+        ],
+    },
     usage: {
         do: [
-            "Reach for Drawer when content needs tabs or more than one labelled section — that's what distinguishes it from Modal in Figma's own usage.",
+            "Reach for Drawer when content needs tabs or more than one labelled section — that's what distinguishes it from Modal.",
             "Follow COMPOSITION.md's Header → Tabs → stacked sections layout inside the `edge` variant's Drawer.Popup; each section gets its own label row + divider, matching Figma's Drawer organism.",
             "For the `floating` variant, pass `modal={false}` to Drawer.Root and don't render Drawer.Backdrop — it's a non-blocking panel, the page behind it stays interactive.",
+            "Trust Drawer.Popup's built-in viewport clamping (`min(100vw, 480px)` edge, `min(calc(100vw - var(--sk-space-6) * 2), 608px)` floating) — it already stays inside the viewport at any width, no product-level override needed (RESPONSIVE.md §1, Tier A).",
         ],
         dont: [
             "Don't reach for Base UI's own Drawer primitive here — it adds swipe-to-dismiss and snap points neither variant uses; this wraps Dialog instead.",

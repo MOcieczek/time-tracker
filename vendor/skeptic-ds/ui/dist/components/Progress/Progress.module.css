@@ -1,0 +1,101 @@
+.Progress[data-variant="linear"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-3);
+  width: 100%;
+}
+
+.Progress[data-variant="circular"] {
+  display: inline-flex;
+}
+
+/* Linear — thin track + filled indicator, Base UI's own anatomy (Track wraps Indicator) */
+.Track {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--sk-radius-full);
+  background-color: var(--sk-color-border-subtle);
+}
+.Progress[data-size="sm"] .Track { height: var(--sk-space-1); }
+.Progress[data-size="md"] .Track { height: var(--sk-space-2); }
+.Progress[data-size="lg"] .Track { height: var(--sk-space-3); }
+.Progress[data-size="xl"] .Track { height: var(--sk-space-4); }
+
+.Indicator {
+  height: inherit;
+  background-color: var(--sk-color-fg);
+  border-radius: inherit;
+  transition: width var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+.Indicator[data-indeterminate] {
+  width: 40%;
+  animation: sk-progress-indeterminate 1.2s ease-in-out infinite;
+}
+.Indicator { --progress-direction: 1; }
+.Indicator:dir(rtl) { --progress-direction: -1; }
+
+.Label {
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg-muted);
+}
+
+/* Circular — an SVG ring (stroke-dasharray/-offset), rounded line cap on the
+   filled arc so it matches the linear indicator's rounded ends (COMPOSITION.md
+   §10 Dropzone gap: "a circular percentage ring"). */
+.Ring {
+  position: relative;
+}
+.Progress[data-indeterminate] .Ring {
+  animation: sk-progress-spin 1s linear infinite;
+}
+
+.RingSvg {
+  display: block;
+}
+
+.RingTrack {
+  fill: none;
+  stroke: var(--sk-color-border-subtle);
+}
+
+.RingIndicator {
+  fill: none;
+  stroke: var(--sk-color-fg);
+  transition: stroke-dashoffset var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
+}
+
+.Center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.Value {
+  font: var(--sk-typography-caption-medium);
+  color: var(--sk-color-fg-muted);
+}
+
+.Progress[data-variant="circular"][data-size="sm"] .Ring { width: var(--sk-space-8); height: var(--sk-space-8); }
+.Progress[data-variant="circular"][data-size="md"] .Ring { width: var(--sk-space-9); height: var(--sk-space-9); }
+.Progress[data-variant="circular"][data-size="lg"] .Ring { width: var(--sk-space-10); height: var(--sk-space-10); }
+.Progress[data-variant="circular"][data-size="xl"] .Ring { width: calc(var(--sk-space-10) + var(--sk-space-6)); height: calc(var(--sk-space-10) + var(--sk-space-6)); }
+
+@keyframes sk-progress-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sk-progress-indeterminate {
+  0% { transform: translateX(calc(var(--progress-direction) * -100%)); }
+  100% { transform: translateX(calc(var(--progress-direction) * 250%)); }
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Track { outline: 1px solid CanvasText; }
+  .Indicator { forced-color-adjust: none; background-color: Highlight; }
+  .RingTrack { stroke: GrayText; }
+  .RingIndicator { stroke: Highlight; }
+}

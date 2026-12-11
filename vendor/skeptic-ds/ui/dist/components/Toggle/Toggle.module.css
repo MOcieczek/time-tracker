@@ -1,0 +1,58 @@
+.Toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-3);
+  /* ToggleGroup makes its buttons shorter, so that the group is this tall. */
+  height: var(--toggle-height, var(--sk-size-control-md));
+  padding-inline: var(--sk-space-5);
+  font: var(--sk-typography-body-medium);
+  color: var(--sk-color-fg-muted);
+  background: none;
+  border: none;
+  border-radius: var(--sk-radius-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              box-shadow var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+/* A discreet divider between adjacent items — hidden next to whichever item is pressed,
+   since that item's own pill background already reads as the separation there. */
+.Toggle:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 1px;
+  background-color: var(--sk-color-border);
+}
+.Toggle[data-pressed]::after,
+.Toggle:has(+ [data-pressed])::after {
+  background-color: transparent;
+}
+
+.Toggle:hover:not([data-pressed]) { color: var(--sk-color-fg); }
+.Toggle[data-pressed] {
+  color: var(--sk-color-fg);
+  background-color: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-sm);
+}
+.Toggle:focus-visible {
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  /* Inset: the group scrolls, which would clip an outer ring. */
+  outline-offset: calc(var(--sk-ring-width) * -1);
+}
+.Toggle[data-disabled] { color: var(--sk-color-fg-disabled); cursor: not-allowed; pointer-events: none; }
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Toggle[data-pressed] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

@@ -91,7 +91,7 @@ export function LoginForm() {
 
       <Stack direction="row" align="center" gap="3">
         <Separator orientation="horizontal" style={{ flex: 1 }} />
-        <Text variant="muted" size="xs">
+        <Text variant="muted" size="sm">
           or
         </Text>
         <Separator orientation="horizontal" style={{ flex: 1 }} />

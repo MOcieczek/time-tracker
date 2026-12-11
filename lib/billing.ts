@@ -131,6 +131,11 @@ export function formatMoney(minor: number, currency: string): string {
   return `${formatted} ${currency}`;
 }
 
+/** `formatMoney` without decimals when there are none: "12 000 SEK". */
+export function formatMoneyShort(minor: number, currency: string): string {
+  return formatMoney(minor, currency).replace(/[.,]00(?= )/, "");
+}
+
 /** Parse a decimal amount like "1234.50" or "1234,50" into minor units. */
 export function parseMoneyInput(input: string, currency: string): number | null {
   const trimmed = input.trim().replace(/\s/g, "").replace(",", ".");

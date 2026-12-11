@@ -1,13 +1,13 @@
 .Root {
   display: flex;
+  overflow-wrap: anywhere;
   flex-direction: column;
   gap: var(--sk-space-4);
 }
 
 .Label {
   margin: 0;
-  font: var(--sk-typography-subhead);
-  letter-spacing: var(--sk-letter-spacing-subhead);
+  font: var(--sk-typography-body);
   color: var(--sk-color-fg-muted);
 }
 
@@ -43,9 +43,8 @@
 }
 
 .Box:focus-visible {
-  outline: none;
-  border-color: var(--sk-color-ring);
-  box-shadow: 0 0 0 var(--sk-ring-width) rgb(9 9 11 / 0.12);
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: var(--sk-ring-offset);
 }
 
 .Box[data-active] {
@@ -92,8 +91,7 @@
 
 .Description {
   margin: 0;
-  font: var(--sk-typography-subhead);
-  letter-spacing: var(--sk-letter-spacing-subhead);
+  font: var(--sk-typography-body);
   color: var(--sk-color-fg-subtle);
 }
 
@@ -105,6 +103,18 @@
 
 .Box[data-error] .StatusText {
   color: var(--sk-color-danger);
+}
+
+/* Takes no room in the column until there is something to say. */
+.Status:not(:has(.Rejected)) {
+  position: absolute;
+}
+
+.Rejected {
+  margin: 0;
+  font: var(--sk-typography-body);
+  color: var(--sk-color-danger);
+  overflow-wrap: anywhere;
 }
 
 .FileItem {
@@ -130,7 +140,6 @@
   margin: 0;
   overflow: hidden;
   font: var(--sk-typography-caption);
-  letter-spacing: var(--sk-letter-spacing-caption);
   color: var(--sk-color-fg-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -138,16 +147,13 @@
 
 .Progress {
   flex-shrink: 0;
-  margin: 0;
-  font: var(--sk-typography-subhead-medium);
-  letter-spacing: var(--sk-letter-spacing-subhead-medium);
-  color: var(--sk-color-fg-muted);
 }
 
 .FileError {
   flex-shrink: 0;
+  max-width: 50%;
+  overflow-wrap: anywhere;
   margin: 0;
-  font: var(--sk-typography-subhead-medium);
-  letter-spacing: var(--sk-letter-spacing-subhead-medium);
+  font: var(--sk-typography-body-medium);
   color: var(--sk-color-danger);
 }

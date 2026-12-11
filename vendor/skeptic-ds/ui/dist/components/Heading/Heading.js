@@ -1,3 +1,4 @@
+"use client";
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -11,7 +12,6 @@ const TAG_BY_LEVEL = {
     6: "h6",
 };
 export const Heading = React.forwardRef(function Heading({ render, level = 2, size, ...otherProps }, forwardedRef) {
-    const internalRef = React.useRef(null);
     const visualSize = size ?? level;
     const defaultProps = {
         className: styles.Heading,
@@ -21,7 +21,7 @@ export const Heading = React.forwardRef(function Heading({ render, level = 2, si
     return useRender({
         defaultTagName: TAG_BY_LEVEL[level],
         render,
-        ref: [forwardedRef, internalRef],
+        ref: forwardedRef,
         props: mergeProps(defaultProps, otherProps),
     });
 });

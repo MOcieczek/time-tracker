@@ -1,0 +1,54 @@
+.Root {
+  --notice-color: var(--sk-color-fg-info);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sk-space-5);
+  padding: var(--sk-space-5);
+  border: 1px solid var(--sk-color-border-info);
+  border-radius: var(--sk-radius-lg);
+  background-color: var(--sk-color-surface-info);
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg);
+}
+
+.Root[data-variant="success"] {
+  --notice-color: var(--sk-color-fg-success);
+  border-color: var(--sk-color-border-success);
+  background-color: var(--sk-color-surface-success);
+}
+.Root[data-variant="attention"] {
+  --notice-color: var(--sk-color-fg-attention);
+  border-color: var(--sk-color-border-attention);
+  background-color: var(--sk-color-surface-attention);
+}
+.Root[data-variant="danger"] {
+  --notice-color: var(--sk-color-danger);
+  border-color: var(--sk-color-border-danger);
+  background-color: var(--sk-color-surface-danger);
+}
+
+.Icon {
+  flex-shrink: 0;
+  color: var(--notice-color);
+}
+.MarkGlyph { fill: var(--sk-color-fg-inverse); }
+
+.Content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.Title {
+  font: var(--sk-typography-body-lg-medium);
+  color: var(--notice-color);
+}
+/* Without a title, the first line sits level with the icon. */
+.Message:first-child { padding-block: var(--sk-space-1); }
+
+/* Level with the first line, without making the notice taller. */
+.Root .Dismiss.Dismiss {
+  flex-shrink: 0;
+  margin: calc(-1 * var(--sk-space-3));
+  color: var(--sk-color-fg-muted);
+}

@@ -3,8 +3,7 @@
   width: 100%;
   min-height: 80px;
   padding: var(--sk-space-4) var(--sk-space-5);
-  font-size: var(--sk-font-size-sm);
-  line-height: var(--sk-line-height-normal);
+  font: var(--sk-typography-body-lg);
   color: var(--sk-color-fg);
   background-color: var(--sk-color-surface-subtle);
   border: 1px solid transparent;

@@ -4,11 +4,14 @@ export function Variants() {
     return (_jsxs(_Fragment, { children: [_jsx(Text, { variant: "body", children: "Body text" }), _jsx(Text, { variant: "muted", children: "Muted text" }), _jsx(Text, { variant: "subtle", children: "Subtle text" }), _jsx(Text, { variant: "danger", children: "Danger text" })] }));
 }
 export function Sizes() {
-    return (_jsxs(_Fragment, { children: [_jsx(Text, { size: "xs", children: "Extra small" }), _jsx(Text, { size: "sm", children: "Small" }), _jsx(Text, { size: "md", children: "Medium (default)" }), _jsx(Text, { size: "lg", children: "Large" }), _jsx(Text, { size: "xl", children: "Extra large" })] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Text, { size: "sm", children: "Small" }), _jsx(Text, { size: "md", children: "Medium (default)" }), _jsx(Text, { size: "lg", children: "Large" })] }));
 }
 export function Weights() {
-    return (_jsxs(_Fragment, { children: [_jsx(Text, { weight: "normal", children: "Normal weight" }), _jsx(Text, { weight: "medium", children: "Medium weight" }), _jsx(Text, { weight: "semibold", children: "Semibold weight" })] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Text, { weight: "normal", children: "Normal weight" }), _jsx(Text, { weight: "medium", children: "Medium weight" })] }));
 }
 export function AsParagraph() {
     return _jsx(Text, { render: _jsx("p", {}), children: "Rendered as a paragraph element." });
+}
+export function Mono() {
+    return (_jsxs(Text, { render: _jsx("p", {}), children: ["Text with ", _jsx(Text, { font: "mono", children: "code" }), " in it."] }));
 }

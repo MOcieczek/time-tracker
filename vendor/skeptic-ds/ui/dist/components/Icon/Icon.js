@@ -1,9 +1,9 @@
+"use client";
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import styles from "./Icon.module.css";
 export const Icon = React.forwardRef(function Icon({ render, size = "md", label, ...otherProps }, forwardedRef) {
-    const internalRef = React.useRef(null);
     const defaultProps = {
         className: styles.Icon,
         "data-slot": "icon",
@@ -15,7 +15,7 @@ export const Icon = React.forwardRef(function Icon({ render, size = "md", label,
     return useRender({
         defaultTagName: "span",
         render,
-        ref: [forwardedRef, internalRef],
+        ref: forwardedRef,
         props: mergeProps(defaultProps, otherProps),
     });
 });

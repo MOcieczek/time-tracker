@@ -1,0 +1,117 @@
+.Badge {
+  display: inline-flex;
+  align-items: center;
+  /* Keeps its own width in a column that would stretch it. */
+  width: fit-content;
+  flex: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: var(--sk-space-2);
+  font: var(--sk-typography-caption-medium);
+  height: 20px;
+  padding-inline: var(--sk-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-full);
+  white-space: nowrap;
+}
+
+.Badge[data-variant="default"] {
+  background-color: var(--sk-color-primary);
+  color: var(--sk-color-primary-fg);
+}
+.Badge[data-variant="secondary"] {
+  background-color: var(--sk-color-accent);
+  color: var(--sk-color-fg);
+}
+.Badge[data-variant="outline"] {
+  background-color: transparent;
+  color: var(--sk-color-fg);
+  border-color: var(--sk-color-border-strong);
+}
+.Badge[data-variant="destructive"] {
+  background-color: var(--sk-color-danger);
+  color: var(--sk-color-danger-fg);
+}
+
+/* A dot and a label, with no pill around them: the dot is the colour. */
+.Badge[data-variant="dot"] {
+  gap: var(--sk-space-3);
+  padding-inline: 0;
+  color: var(--sk-color-fg-secondary);
+}
+
+/* A pale tint, with text and an outline of the same hue. */
+.Badge[data-variant="tag"][data-color="gray"] {
+  background-color: var(--sk-color-label-gray-bg);
+  color: var(--sk-color-label-gray-fg);
+  border-color: var(--sk-color-label-gray-border);
+}
+.Badge[data-variant="tag"][data-color="red"] {
+  background-color: var(--sk-color-label-red-bg);
+  color: var(--sk-color-label-red-fg);
+  border-color: var(--sk-color-label-red-border);
+}
+.Badge[data-variant="tag"][data-color="green"] {
+  background-color: var(--sk-color-label-green-bg);
+  color: var(--sk-color-label-green-fg);
+  border-color: var(--sk-color-label-green-border);
+}
+.Badge[data-variant="tag"][data-color="yellow"] {
+  background-color: var(--sk-color-label-yellow-bg);
+  color: var(--sk-color-label-yellow-fg);
+  border-color: var(--sk-color-label-yellow-border);
+}
+.Badge[data-variant="tag"][data-color="blue"] {
+  background-color: var(--sk-color-label-blue-bg);
+  color: var(--sk-color-label-blue-fg);
+  border-color: var(--sk-color-label-blue-border);
+}
+.Badge[data-variant="tag"][data-color="purple"] {
+  background-color: var(--sk-color-label-purple-bg);
+  color: var(--sk-color-label-purple-fg);
+  border-color: var(--sk-color-label-purple-border);
+}
+.Badge[data-variant="tag"][data-color="pink"] {
+  background-color: var(--sk-color-label-pink-bg);
+  color: var(--sk-color-label-pink-fg);
+  border-color: var(--sk-color-label-pink-border);
+}
+.Badge[data-variant="tag"][data-color="teal"] {
+  background-color: var(--sk-color-label-teal-bg);
+  color: var(--sk-color-label-teal-fg);
+  border-color: var(--sk-color-label-teal-border);
+}
+.Badge[data-variant="tag"][data-color="orange"] {
+  background-color: var(--sk-color-label-orange-bg);
+  color: var(--sk-color-label-orange-fg);
+  border-color: var(--sk-color-label-orange-border);
+}
+
+/* A name or value as written in code: filled, or with an edge only. */
+.Badge:is([data-variant="code"], [data-variant="code-outline"]) {
+  height: auto;
+  gap: var(--sk-space-3);
+  border-color: var(--sk-color-border-subtle);
+  border-radius: var(--sk-radius-lg);
+  font: var(--sk-typography-code);
+  letter-spacing: var(--sk-letter-spacing-code);
+  color: var(--sk-color-fg);
+}
+.Badge[data-variant="code"] { background-color: var(--sk-color-accent); }
+.Badge[data-variant="code-outline"] { background-color: var(--sk-color-surface); }
+
+.Label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The full-strength swatch colours: the pale tints would be lost on something this small. */
+.Dot {
+  composes: swatch from "../shared/swatch.module.css";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sk-radius-full);
+  background-color: var(--swatch-bg);
+  flex-shrink: 0;
+}

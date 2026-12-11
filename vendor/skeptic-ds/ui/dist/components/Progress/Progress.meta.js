@@ -1,0 +1,47 @@
+export const meta = {
+    name: "Progress",
+    description: "Shows how far a task has got, as a bar or a ring. A value of `null` means it is under way with no known end.",
+    wraps: "@base-ui/react/progress",
+    category: "display",
+    parts: ["Progress.Root", "Progress.Track", "Progress.Indicator", "Progress.Label", "Progress.Value"],
+    props: {
+        variant: ["linear", "circular"],
+        size: ["sm", "md", "lg", "xl"],
+        value: "number | null — null is indeterminate",
+        min: "number (default 0)",
+        max: "number (default 100)",
+    },
+    dataAttributes: [
+        "data-slot=progress",
+        "data-slot=progress-track",
+        "data-slot=progress-indicator",
+        "data-slot=progress-label",
+        "data-slot=progress-value",
+        "data-slot=progress-ring",
+        "data-slot=progress-center",
+        "data-variant",
+        "data-size",
+        "data-complete",
+        "data-indeterminate",
+        "data-progressing",
+    ],
+    componentTokens: [],
+    examplesFile: "Progress.examples.tsx",
+    thumbnailExample: "Circular",
+    defaultSpec: {
+        part: "Progress.Root",
+        children: [{ part: "Progress.Track", children: [{ part: "Progress.Indicator" }] }],
+    },
+    usage: {
+        do: [
+            "Use variant=\"circular\" for a compact percentage ring next to a file name or thumbnail (e.g. Dropzone's uploading state) — pass just value; only `xl` has room for the percentage and shows it.",
+            "Use variant=\"linear\" (default) for a full-width bar with an optional visible Label above it — compose Track > Indicator as children, same as Base UI's own anatomy.",
+            "Pass value={null} for an indeterminate task (duration unknown) — both variants render a animated placeholder instead of a specific percentage.",
+            "Pass children to variant=\"circular\" to override the ring's center content (e.g. a Check Icon once complete) in its place. Below `xl`, only an icon fits.",
+        ],
+        dont: [
+            "Don't use Progress for a multi-step/phase tracker (numbered circles, a wizard's step indicator) — that's a distinct stepper pattern, not built yet; Progress only represents a single 0–100 completion value.",
+            "Don't place variant=\"circular\" directly on a non-`--sk-color-surface` background without checking it first — the ring's center cutout is painted with `--sk-color-surface` to punch the donut hole, so it assumes a surface-colored background immediately behind it.",
+        ],
+    },
+};

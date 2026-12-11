@@ -1,17 +1,20 @@
 export const meta = {
     name: "Button",
-    description: "A clickable action trigger, built on Base UI's Button primitive.",
+    description: "Starts an action. To go to another page, use LinkButton.",
     wraps: "@base-ui/react/button",
+    category: "action",
     parts: ["Button"],
     props: {
         variant: ["default", "secondary", "outline", "ghost", "destructive"],
-        size: ["sm", "md", "lg"],
+        size: ["sm", "md"],
         icon: "boolean (default false) — square, icon-only button",
         label: "string (required when icon is true)",
     },
     dataAttributes: ["data-slot=button", "data-variant", "data-size", "data-icon", "data-disabled"],
     componentTokens: [],
     examplesFile: "Button.examples.tsx",
+    thumbnailExample: "Variants",
+    defaultSpec: { part: "Button" },
     usage: {
         do: [
             "Use `type=\"submit\"` explicitly inside a Form — Base UI's Button doesn't default to it.",
@@ -20,7 +23,7 @@ export const meta = {
             "For an icon-only button, pass `icon` + `label` — `label` becomes the accessible name (icon mode defaults `variant` to `ghost` unless you override it).",
         ],
         dont: [
-            "Don't render a link through Button's `render` prop — links have their own semantics; style an <a> directly instead.",
+            "Don't use Button to go to another page, or render a link through it — use LinkButton, which looks the same but is a real link.",
             "Don't put visible text inside an `icon` Button — if the action needs a visible label, drop `icon` and use a regular Button.",
         ],
     },

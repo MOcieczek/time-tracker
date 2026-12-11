@@ -1,38 +1,58 @@
 .page {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-}
-
-@media (min-width: 640px) {
-  .page {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .page {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-.header {
-  height: 64px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  height: 100dvh;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-8);
 }
 
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: 1fr 300px 260px;
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-5);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-6);
+}
+
+.summary,
+.cards {
+  transition: opacity var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+
+.summary[data-loading],
+.cards[data-loading] {
+  opacity: 0.5;
+}
+
+.sentence span {
+  display: block;
+}
+
+/* Skeptic DS has no lighter grey for text. This one still has a contrast of 3:1 on
+   the page, the least that large text needs. */
+.sentence .hours {
+  color: color-mix(in srgb, var(--sk-color-fg-muted) 70%, var(--sk-color-surface));
+}
+
+.create {
+  align-self: flex-start;
+}
+
+@media (max-width: 639px) {
+  .sentence.sentence {
+    font: var(--sk-typography-heading-2);
+    letter-spacing: var(--sk-letter-spacing-heading-2);
+  }
+
+  .create {
+    align-self: stretch;
   }
 }

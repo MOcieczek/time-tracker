@@ -1,9 +1,13 @@
 export const meta = {
     name: "Radio",
-    description: "A single radio button, built on Base UI's Radio primitive. Always used inside a RadioGroup.",
+    description: "One option of which only one can be chosen. Always used inside a RadioGroup.",
     wraps: "@base-ui/react/radio",
+    category: "input",
     parts: ["Radio"],
-    props: {},
+    props: {
+        value: "any (required) — what its RadioGroup gets",
+        disabled: "boolean (default false)",
+    },
     dataAttributes: [
         "data-slot=radio",
         "data-checked",
@@ -16,6 +20,8 @@ export const meta = {
     ],
     componentTokens: [],
     examplesFile: "Radio.examples.tsx",
+    thumbnailExample: "Standalone",
+    defaultSpec: { part: "Radio" },
     usage: {
         do: ["Always place Radio inside a RadioGroup.", "Wrap it in a <label> or Field.Label for an accessible name."],
         dont: ["Don't use Radio standalone outside a RadioGroup."],

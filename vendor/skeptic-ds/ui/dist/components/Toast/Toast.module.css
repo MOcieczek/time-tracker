@@ -1,10 +1,8 @@
 .Viewport {
   position: fixed;
   z-index: var(--sk-z-index-toast);
-  right: var(--sk-space-8);
+  inset-inline-end: var(--sk-space-8);
   bottom: var(--sk-space-8);
-  left: auto;
-  top: auto;
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
@@ -19,13 +17,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sk-space-9);
-  height: var(--sk-space-10);
-  padding-inline: var(--sk-space-6);
-  border-radius: var(--sk-radius-full);
+  max-width: min(100%, 480px);
+  /* 10px, so the space around the icon looks even. */
+  padding: calc(var(--sk-space-4) + var(--sk-space-1)) var(--sk-space-6);
+  border-radius: var(--sk-radius-xxxl);
   background-color: var(--sk-color-surface-contrast);
   color: var(--sk-color-fg-on-contrast);
-  box-shadow: var(--sk-shadow-overlay);
-  white-space: nowrap;
+  box-shadow: var(--sk-shadow-lg);
   user-select: none;
   cursor: default;
   transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--toast-swipe-movement-y));
@@ -50,13 +48,13 @@
   align-items: center;
   gap: var(--sk-space-4);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .Title,
 .Description {
   margin: 0;
-  font: var(--sk-typography-subhead);
-  letter-spacing: var(--sk-letter-spacing-subhead);
+  font: var(--sk-typography-body);
   color: inherit;
 }
 
@@ -82,12 +80,13 @@
 
 .Action {
   flex-shrink: 0;
+  max-width: 50%;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 0;
   border: none;
   background: none;
-  font: var(--sk-typography-subhead-medium);
-  letter-spacing: var(--sk-letter-spacing-subhead-medium);
+  font: var(--sk-typography-body-medium);
   color: var(--sk-color-fg-on-contrast);
   cursor: pointer;
 }
@@ -95,4 +94,9 @@
 .Action:focus-visible {
   outline: var(--sk-ring-width) solid var(--sk-color-fg-on-contrast);
   outline-offset: var(--sk-ring-offset);
+}
+
+/* High-contrast mode drops shadows and background colours, so draw the edge. */
+@media (forced-colors: active) {
+  .Root { border: 1px solid CanvasText; }
 }

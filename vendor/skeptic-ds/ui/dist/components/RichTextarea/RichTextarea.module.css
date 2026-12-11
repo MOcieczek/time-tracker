@@ -1,9 +1,4 @@
-.Root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-2);
-  width: 100%;
-}
+.Root { width: 100%; }
 
 .LabelRow {
   display: flex;
@@ -12,74 +7,27 @@
   gap: var(--sk-space-3);
 }
 
-.LabelText {
-  font-size: var(--sk-font-size-md);
-  font-weight: var(--sk-font-weight-normal);
-  line-height: var(--sk-line-height-relaxed);
-  color: var(--sk-color-fg-muted);
-}
-
-.Optional {
-  font-size: var(--sk-font-size-xs);
-  line-height: var(--sk-line-height-snug);
-  color: var(--sk-color-fg-muted);
-}
-
 .Box {
+  composes: box from "../shared/controlBox.module.css";
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-5);
   padding: var(--sk-space-4) var(--sk-space-5);
-  background-color: var(--sk-color-surface-subtle);
-  border: 1px solid transparent;
-  border-radius: var(--sk-radius-lg);
-  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
-              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
 }
-.Box:hover:not([data-disabled]) { background-color: var(--sk-color-accent); }
-.Box:focus-within {
-  background-color: var(--sk-color-surface);
-  border-color: var(--sk-color-border-emphasis);
-}
-.Box[data-error] {
-  background-color: var(--sk-color-surface);
-  border-color: var(--sk-color-danger);
-}
-.Box[data-disabled] { opacity: 0.5; }
 
-.Toolbar {
-  display: flex;
+/* Toolbar's floating look, flattened to sit inside the field. */
+.Box .Toolbar {
   flex-wrap: wrap;
-  align-items: center;
   gap: var(--sk-space-2);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .Control {
-  display: block;
-  width: 100%;
+  composes: control from "../shared/controlBox.module.css";
   min-height: 80px;
-  border: none;
-  outline: none;
   resize: vertical;
-  background: transparent;
-  padding: 0;
-  font-size: var(--sk-font-size-lg);
-  line-height: var(--sk-line-height-normal);
-  color: var(--sk-color-fg);
-}
-.Control::placeholder { color: var(--sk-color-fg-subtle); }
-.Control:disabled { cursor: not-allowed; }
-
-.HelperText {
-  margin: 0;
-  font-size: var(--sk-font-size-md);
-  line-height: var(--sk-line-height-relaxed);
-  color: var(--sk-color-fg-subtle);
-}
-
-.ErrorMessage {
-  margin: 0;
-  font-size: var(--sk-font-size-md);
-  line-height: var(--sk-line-height-relaxed);
-  color: var(--sk-color-danger);
 }

@@ -1,0 +1,7 @@
+.Separator {
+  background-color: var(--sk-color-border);
+  border: none;
+  flex-shrink: 0;
+}
+.Separator[data-orientation="horizontal"] { height: 1px; width: 100%; }
+.Separator[data-orientation="vertical"] { width: 1px; align-self: stretch; }

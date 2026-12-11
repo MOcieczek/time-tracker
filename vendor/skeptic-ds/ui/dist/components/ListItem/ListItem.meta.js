@@ -1,0 +1,62 @@
+export const meta = {
+    name: "ListItem",
+    description: "One row of a list: an optional thumbnail, a title and details, and actions that appear on hover or focus.",
+    wraps: null,
+    category: "layout",
+    parts: [
+        "ListItem.Root",
+        "ListItem.Content",
+        "ListItem.Title",
+        "ListItem.Subtitle",
+        "ListItem.Details",
+        "ListItem.Trailing",
+        "ListItem.Actions",
+    ],
+    props: {
+        "ListItem.Root bleed": "boolean (default false) — lines content up with the container's edge; the hover fill sticks out 16px each side",
+    },
+    dataAttributes: [
+        "data-slot=list-item",
+        "data-bleed",
+        "data-slot=list-item-content",
+        "data-slot=list-item-title",
+        "data-slot=list-item-subtitle",
+        "data-slot=list-item-details",
+        "data-slot=list-item-trailing",
+        "data-slot=list-item-actions",
+    ],
+    componentTokens: [],
+    examplesFile: "ListItem.examples.tsx",
+    thumbnailExample: "Default",
+    defaultSpec: {
+        part: "ListItem.Root",
+        children: [
+            { part: "Thumbnail.Root", children: [{ part: "Thumbnail.Fallback" }] },
+            {
+                part: "ListItem.Content",
+                children: [{ part: "ListItem.Title" }, { part: "ListItem.Subtitle" }],
+            },
+            { part: "ListItem.Actions" },
+        ],
+    },
+    usage: {
+        do: [
+            "Put a Thumbnail.Root (size=\"lg\", the default — this row's 40px gap/padding is tuned for it) directly inside ListItem.Root, before ListItem.Content — this component doesn't wrap Thumbnail itself, so shape/color/image are whatever that instance needs (COMPOSITION.md §13/§13a).",
+            "Give ListItem.Title plain text only — it already truncates to one line (ellipsis, never wrap). For a status subtitle like \"Active\", put an Icon (colored to match the state) and a muted Text side by side inside ListItem.Subtitle — color lives on the icon, never the text (COMPOSITION.md §6).",
+            "Put ListItem.Actions last, as a sibling of ListItem.Content, with ghost Buttons (and an icon-only Button for a trailing overflow menu) flush together, no gap between them — each already carries its own padding. It's hidden until the row is hovered/focused, keeping a resting row text-only.",
+            "Stack ListItem.Root instances directly against each other with no gap between rows — the row's own block padding is the only vertical rhythm, so a hover fill reads flush against its neighbors (COMPOSITION.md §6).",
+            "Use `bleed` when the rows sit under a heading or field they should line up with, inside a container with at least 16px (--sk-space-6) of side padding — a page, Modal or Drawer.",
+            "For more than one small grey fact on the same line — a client name, a timestamp, a count — put them inside ListItem.Details, one child per fact (e.g. a Text size=\"md\" variant=\"muted\" per fact); it inserts a muted middle dot between them automatically, e.g. \"Acme Corp · 2 hours ago\".",
+            "To put the grey detail line above the title instead of below it, just render ListItem.Subtitle before ListItem.Title inside ListItem.Content — nothing else changes, since Content is a plain flex column with no fixed child order.",
+            "For trailing content that should stay visible at rest — a thumbnail or two, a Badge, a count, a plain (non-hover) Button — use ListItem.Trailing, a sibling of ListItem.Content. Put it before ListItem.Actions when the row has both, so the hover-reveal actions stay the rightmost thing.",
+        ],
+        dont: [
+            "Don't hand-roll this row from Stack + Thumbnail + Text per screen now that ListItem exists — COMPOSITION.md §6's prose recipe was written for when there was no dedicated component; reach for ListItem instead so title truncation, row padding and the hover-reveal behavior for Actions all come for free.",
+            "Don't use `bleed` in a container without that side padding (a Popover, a bare div): the hover fill would be cut off or make the page scroll sideways.",
+            "Don't give ListItem.Actions its own always-visible background or border — it's a plain inline cluster of ghost controls; only ListItem.Root itself gets a hover fill.",
+            "Don't put a row's one hover-reveal overflow menu (or any control that should stay hidden until hover/focus) in ListItem.Trailing — it's always visible, the opposite of what ListItem.Actions is for. Use Trailing only for content that belongs in the row at rest.",
+            "Don't put more than one line of content in ListItem.Title, and don't let it wrap — a second title line breaks the row's fixed height and its neighbors' alignment.",
+            "Don't write a ListItem.Details fact as bare sibling text (e.g. two plain strings next to each other in JSX) — adjacent string children collapse into a single child before React ever sees them, so there'd be nothing to put a dot between. Give each fact its own element instead.",
+        ],
+    },
+};

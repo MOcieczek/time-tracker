@@ -414,10 +414,13 @@ function vatLabelFor(vatTreatment: Tables<"clients">["vat_treatment"]): string |
  * same invoice identity. The amounts and line items are NOT frozen — each
  * generation recomputes them from the current hours and client details, so
  * adding more hours after the fact and re-exporting reflects the update.
+ *
+ * Only the given clients are invoiced; invoices of other clients are untouched.
  */
 export async function generateMonthInvoices(
   year: number,
   month: number,
+  clientIds: string[],
 ): Promise<ActionResult<GeneratedInvoice[]>> {
   try {
     await runCalendarSync();
@@ -434,6 +437,7 @@ export async function generateMonthInvoices(
     .from("clients")
     .select("*")
     .eq("is_active", true)
+    .in("id", clientIds)
     .order("customer_number", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
   if (clientsError) return { ok: false, error: clientsError.message };
@@ -611,49 +615,4 @@ export async function getMonthCalendarEvents(
     const ym = localYearMonth(new Date(e.occurrence_start));
     return ym.year === year && ym.month === month;
   });
-}
-
-export async function setCalendarEventHours(
-  id: string,
-  hours: number,
-): Promise<ActionResult<Tables<"calendar_events">>> {
-  const supabase = await createSupabaseClient();
-  const { data, error } = await supabase
-    .from("calendar_events")
-    .update({ hours, hours_edited: true })
-    .eq("id", id)
-    .select("*")
-    .single();
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data };
-}
-
-export async function setCalendarEventClient(
-  id: string,
-  clientId: string,
-): Promise<ActionResult<Tables<"calendar_events">>> {
-  const supabase = await createSupabaseClient();
-  const { data, error } = await supabase
-    .from("calendar_events")
-    .update({ client_id: clientId, matched_by: "manual" })
-    .eq("id", id)
-    .select("*")
-    .single();
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data };
-}
-
-export async function setCalendarEventExcluded(
-  id: string,
-  excluded: boolean,
-): Promise<ActionResult<Tables<"calendar_events">>> {
-  const supabase = await createSupabaseClient();
-  const { data, error } = await supabase
-    .from("calendar_events")
-    .update({ excluded })
-    .eq("id", id)
-    .select("*")
-    .single();
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data };
 }

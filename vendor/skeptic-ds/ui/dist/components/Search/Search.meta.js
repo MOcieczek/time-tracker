@@ -1,14 +1,17 @@
 export const meta = {
     name: "Search",
-    description: "A search input with a leading magnifying-glass icon — matches Figma's Search atom. Adapted to this system's filled-input language (`Input`/`TextField`'s rest/hover/focus box styling) instead of Figma's header-specific borderless-until-focused treatment, so it looks consistent with every other field in the system.",
+    description: "A search input, with its icon. The label is for screen readers only.",
     wraps: null,
+    category: "input",
     parts: ["Search"],
     props: {
         label: "string",
     },
-    dataAttributes: ["data-slot=search", "data-slot=search-input", "data-disabled"],
+    dataAttributes: ["data-slot=search", "data-slot=search-input", "data-disabled (on the input)"],
     componentTokens: [],
     examplesFile: "Search.examples.tsx",
+    thumbnailExample: "Default",
+    defaultSpec: { part: "Search" },
     usage: {
         do: [
             "Always pass `label` — it sets the accessible name since there's no visible `<label>` element.",

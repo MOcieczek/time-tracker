@@ -1,5 +1,6 @@
 .Checkbox {
   box-sizing: border-box;
+  vertical-align: middle;
   display: inline-flex;
   flex-shrink: 0;
   width: var(--sk-space-7);
@@ -10,12 +11,11 @@
   margin: 0;
   color: var(--sk-color-fg-on-contrast);
   background-color: transparent;
-  border: 1.5px solid var(--sk-color-fg-disabled);
+  border: 1.5px solid var(--sk-color-border-control);
   border-radius: var(--sk-radius-md);
   transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
               border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
 }
-.Checkbox[data-shape="circle"] { border-radius: var(--sk-radius-full); }
 .Checkbox:hover { border-color: var(--sk-color-border-emphasis); }
 .Checkbox[data-checked],
 .Checkbox[data-indeterminate] {
@@ -23,8 +23,8 @@
   border-color: var(--sk-color-surface-contrast);
 }
 .Checkbox:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 var(--sk-ring-width) var(--sk-color-ring), 0 0 0 var(--sk-ring-offset) var(--sk-color-surface);
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: var(--sk-ring-offset);
 }
 .Checkbox[data-disabled] {
   opacity: 0.5;
@@ -32,6 +32,10 @@
 }
 .Checkbox[data-invalid] {
   border-color: var(--sk-color-danger);
+}
+.Checkbox[data-invalid]:is([data-checked], [data-indeterminate]) {
+  background-color: var(--sk-color-danger);
+  color: var(--sk-color-danger-fg);
 }
 
 .Indicator {
@@ -41,7 +45,14 @@
   display: none;
 }
 
+/* Drawn on a 20px grid, the size of the whole box. */
 .Icon {
-  width: var(--sk-space-5);
-  height: var(--sk-space-5);
+  flex-shrink: 0;
+  width: var(--sk-space-7);
+  height: var(--sk-space-7);
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Checkbox:is([data-checked], [data-indeterminate]) { color: Highlight; border-color: Highlight; }
 }

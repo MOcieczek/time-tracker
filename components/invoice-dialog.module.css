@@ -1,0 +1,20 @@
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-5);
+  padding-block: var(--sk-space-3);
+  cursor: pointer;
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

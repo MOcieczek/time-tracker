@@ -1,0 +1,8 @@
+/* Lines the label up with the text and cards around it. */
+.trigger {
+  margin-inline-start: calc(var(--sk-space-6) * -1 - 1px);
+}
+
+.popup {
+  padding: var(--sk-space-6);
+}

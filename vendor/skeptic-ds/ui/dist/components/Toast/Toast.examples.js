@@ -14,18 +14,18 @@ function DefaultToastList() {
 }
 function DefaultTrigger() {
     const { add } = useToastManager();
-    return (_jsx(Button, { onClick: () => add({ description: "Changes saved", timeout: 0 }), children: "Show toast" }));
+    return (_jsx(Button, { onClick: () => add({ description: "Toast description", timeout: 0 }), children: "Show toast" }));
 }
 export function Default() {
     return (_jsxs(Toast.Provider, { children: [_jsx(DefaultTrigger, {}), _jsx(Toast.Portal, { children: _jsx(Toast.Viewport, { children: _jsx(DefaultToastList, {}) }) })] }));
 }
 function ActionToastList() {
     const { toasts, close } = useToastManager();
-    return (_jsx(_Fragment, { children: toasts.map((toast) => (_jsxs(Toast.Root, { toast: toast, children: [_jsxs(Toast.Content, { children: [_jsx(Icon, { size: "lg", children: _jsx(InfoGlyph, {}) }), _jsx(Toast.Description, {})] }), _jsx(Toast.Action, { onClick: () => close(toast.id), children: "Got it" })] }, toast.id))) }));
+    return (_jsx(_Fragment, { children: toasts.map((toast) => (_jsxs(Toast.Root, { toast: toast, children: [_jsxs(Toast.Content, { children: [_jsx(Icon, { size: "lg", children: _jsx(InfoGlyph, {}) }), _jsx(Toast.Description, {})] }), _jsx(Toast.Action, { onClick: () => close(toast.id), children: "Button" })] }, toast.id))) }));
 }
 function ActionTrigger() {
     const { add } = useToastManager();
-    return (_jsx(Button, { onClick: () => add({ description: "New version available", timeout: 0 }), children: "Show toast with action" }));
+    return (_jsx(Button, { onClick: () => add({ description: "Toast description", timeout: 0 }), children: "Show toast with action" }));
 }
 export function WithAction() {
     return (_jsxs(Toast.Provider, { children: [_jsx(ActionTrigger, {}), _jsx(Toast.Portal, { children: _jsx(Toast.Viewport, { children: _jsx(ActionToastList, {}) }) })] }));

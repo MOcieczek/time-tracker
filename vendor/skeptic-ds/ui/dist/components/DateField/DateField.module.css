@@ -1,0 +1,7 @@
+/* The calendar button replaces the browser's own. */
+.Root input::-webkit-calendar-picker-indicator { display: none; }
+/* iOS centres the date and ignores the height without these. */
+.Root input { appearance: none; text-align: start; }
+.Root input::-webkit-date-and-time-value { text-align: start; }
+
+.Popup.Popup { padding: var(--sk-space-6); }

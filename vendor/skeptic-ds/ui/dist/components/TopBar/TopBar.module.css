@@ -1,0 +1,69 @@
+/* COMPOSITION.md §4: 64px tall, 16px gap between the three clusters. No background of its own — it sits directly
+   on the page's own background (--sk-color-bg-subtle).
+
+   The two equal side columns keep the center slot on the bar's true center
+   however different .Leading and .Trailing are in width. The center is capped
+   to the width of Canvas's content column, so a Search here lines up with the
+   page content below. On a narrow screen it moves to a row of its own. */
+.Root {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr)
+    minmax(0, var(--sk-layout-content-max-width))
+    minmax(max-content, 1fr);
+  align-items: center;
+  min-height: 64px;
+  padding: var(--sk-space-4) var(--sk-space-6);
+  gap: var(--sk-space-6);
+  overflow-wrap: anywhere;
+}
+
+.Leading {
+  grid-column: 1;
+  max-width: 40vw;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-6);
+}
+
+.Center {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.Center > * { min-width: 0; }
+
+.Trailing {
+  grid-column: 3;
+  justify-self: end;
+  max-width: 40vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sk-space-4);
+}
+
+/* The actions move to a row of their own only when they don't fit next to the title. */
+@media (max-width: 767px) {
+  .Root {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .Leading {
+    flex: 1 1 160px;
+    max-width: none;
+  }
+  .Center {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .Trailing {
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+}

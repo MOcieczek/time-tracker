@@ -1,0 +1,19 @@
+/* Same surface recipe as Drawer.Popup[data-variant="floating"] (COMPOSITION.md
+   §9) minus everything that recipe owes to being a Dialog: no fixed/inset
+   positioning, no z-index, no open/close transition. Positioning is the
+   consumer's job (a canvas tool places this inside its own positioned
+   wrapper), same as Card never sets its own margin or placement. */
+.Panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--sk-color-surface);
+  border-radius: var(--sk-radius-xl);
+  box-shadow: var(--sk-shadow-md);
+}
+
+/* High-contrast mode drops shadows and background colours, so draw the edge. */
+@media (forced-colors: active) {
+  .Panel { border: 1px solid CanvasText; }
+}

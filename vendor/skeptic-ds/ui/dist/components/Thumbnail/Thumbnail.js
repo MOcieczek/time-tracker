@@ -1,25 +1,35 @@
+"use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from "react";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { mergeProps } from "@base-ui/react/merge-props";
+import { withDefaults } from "../../utils/withDefaults.js";
+import { Logo } from "./Logo.js";
 import styles from "./Thumbnail.module.css";
-const ThumbnailRoot = React.forwardRef(function ThumbnailRoot({ size = "lg", shape = "square", ...otherProps }, ref) {
+/** With nothing inside and no `color`, it shows the Skeptic DS logo. */
+const ThumbnailRoot = React.forwardRef(function ThumbnailRoot({ size = "lg", color, children, ...otherProps }, ref) {
     const defaultProps = {
         className: styles.Thumbnail,
-        role: "img",
+        // A named tile is one image; an unnamed one leaves its image's own `alt`
+        // or its fallback text to speak for itself.
+        role: otherProps["aria-label"] || otherProps["aria-labelledby"] ? "img" : undefined,
         "data-slot": "thumbnail",
         "data-size": size,
-        "data-shape": shape,
+        ...(color ? { "data-color": color } : {}),
     };
-    return _jsx(BaseAvatar.Root, { ref: ref, ...mergeProps(defaultProps, otherProps) });
+    return (_jsx(BaseAvatar.Root, { ref: ref, ...withDefaults(defaultProps, otherProps), children: children === undefined && !color ? _jsx(ThumbnailFallback, {}) : children }));
 });
 const ThumbnailImage = React.forwardRef(function ThumbnailImage(otherProps, ref) {
     const defaultProps = { className: styles.Image, "data-slot": "thumbnail-image" };
-    return _jsx(BaseAvatar.Image, { ref: ref, ...mergeProps(defaultProps, otherProps) });
+    return _jsx(BaseAvatar.Image, { ref: ref, ...withDefaults(defaultProps, otherProps) });
 });
-const ThumbnailFallback = React.forwardRef(function ThumbnailFallback(otherProps, ref) {
-    const defaultProps = { className: styles.Fallback, "data-slot": "thumbnail-fallback" };
-    return _jsx(BaseAvatar.Fallback, { ref: ref, ...mergeProps(defaultProps, otherProps) });
+/** Shown when there is no image, or it doesn't load: initials, an icon, or the Skeptic DS logo if left empty. */
+const ThumbnailFallback = React.forwardRef(function ThumbnailFallback({ children, ...otherProps }, ref) {
+    const defaultProps = {
+        className: styles.Fallback,
+        "data-slot": "thumbnail-fallback",
+        ...(children === undefined ? { "data-logo": "" } : {}),
+    };
+    return (_jsx(BaseAvatar.Fallback, { ref: ref, ...withDefaults(defaultProps, otherProps), children: children === undefined ? _jsx(Logo, {}) : children }));
 });
 export const Thumbnail = {
     Root: ThumbnailRoot,

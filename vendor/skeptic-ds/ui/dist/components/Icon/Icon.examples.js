@@ -7,8 +7,8 @@ export function Sizes() {
     return (_jsxs(_Fragment, { children: [_jsx(Icon, { size: "sm", children: _jsx(CheckGlyph, {}) }), _jsx(Icon, { size: "md", children: _jsx(CheckGlyph, {}) }), _jsx(Icon, { size: "lg", children: _jsx(CheckGlyph, {}) })] }));
 }
 export function Labeled() {
-    return (_jsx(Icon, { label: "Completed", children: _jsx(CheckGlyph, {}) }));
+    return (_jsx(Icon, { label: "Icon label", children: _jsx(CheckGlyph, {}) }));
 }
 export function Decorative() {
-    return (_jsxs(_Fragment, { children: [_jsx(Icon, { children: _jsx(CheckGlyph, {}) }), _jsx("span", { children: "Completed" })] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Icon, { children: _jsx(CheckGlyph, {}) }), _jsx("span", { children: "Text" })] }));
 }

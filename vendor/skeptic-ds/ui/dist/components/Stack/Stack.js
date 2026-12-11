@@ -1,9 +1,9 @@
+"use client";
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import styles from "./Stack.module.css";
 export const Stack = React.forwardRef(function Stack({ render, direction = "column", gap = "4", align, justify, wrap = false, ...otherProps }, forwardedRef) {
-    const internalRef = React.useRef(null);
     const defaultProps = {
         className: styles.Stack,
         "data-slot": "stack",
@@ -16,7 +16,7 @@ export const Stack = React.forwardRef(function Stack({ render, direction = "colu
     return useRender({
         defaultTagName: "div",
         render,
-        ref: [forwardedRef, internalRef],
+        ref: forwardedRef,
         props: mergeProps(defaultProps, otherProps),
     });
 });

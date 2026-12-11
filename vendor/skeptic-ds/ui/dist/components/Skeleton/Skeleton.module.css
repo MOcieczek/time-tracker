@@ -1,0 +1,27 @@
+.Skeleton {
+  display: block;
+  max-width: 100%;
+  background-color: var(--sk-color-surface-subtle);
+  animation: sk-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* As tall as the text it stands for, with the gap between lines left clear. */
+.Skeleton[data-shape="text"] {
+  height: 1em;
+  margin-block: calc((1lh - 1em) / 2);
+  border-radius: var(--sk-radius-sm);
+}
+.Skeleton[data-shape="box"] { border-radius: var(--sk-radius-lg); }
+.Skeleton[data-shape="circle"] {
+  flex-shrink: 0;
+  border-radius: var(--sk-radius-full);
+}
+
+@keyframes sk-skeleton-pulse {
+  50% { opacity: 0.6; }
+}
+
+/* High-contrast mode drops background colours, so draw the edge. */
+@media (forced-colors: active) {
+  .Skeleton { border: 1px solid GrayText; }
+}

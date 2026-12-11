@@ -1,0 +1,8 @@
+.Avatar {
+  composes: swatch from "../shared/swatch.module.css";
+  composes: tile from "../shared/identityTile.module.css";
+  border-radius: var(--sk-radius-full);
+}
+
+.Image { composes: image from "../shared/identityTile.module.css"; }
+.Fallback { composes: fallback from "../shared/identityTile.module.css"; }

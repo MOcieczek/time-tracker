@@ -1,8 +1,8 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { Input } from "./Input.js";
 export function Standalone() {
-    return _jsx(Input, { placeholder: "Search\u2026", "aria-label": "Search" });
+    return _jsx(Input, { placeholder: "Placeholder", "aria-label": "Label" });
 }
 export function Disabled() {
-    return _jsx(Input, { placeholder: "Disabled", "aria-label": "Disabled input", disabled: true });
+    return _jsx(Input, { placeholder: "Placeholder", "aria-label": "Label", disabled: true });
 }

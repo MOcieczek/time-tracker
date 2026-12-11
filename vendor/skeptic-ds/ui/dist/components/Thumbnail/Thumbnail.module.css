@@ -1,58 +1,14 @@
 .Thumbnail {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  vertical-align: middle;
-  background-color: var(--sk-color-surface-subtle);
-  color: var(--sk-color-fg-muted);
-  user-select: none;
+  composes: swatch from "../shared/swatch.module.css";
+  composes: tile from "../shared/identityTile.module.css";
 }
 
-.Thumbnail[data-size="sm"] {
-  width: var(--sk-space-8);
-  height: var(--sk-space-8);
-}
-.Thumbnail[data-size="md"] {
-  width: var(--sk-space-9);
-  height: var(--sk-space-9);
-}
-.Thumbnail[data-size="lg"] {
-  width: var(--sk-space-10);
-  height: var(--sk-space-10);
-}
-.Thumbnail[data-size="xl"] {
-  width: calc(var(--sk-space-10) + var(--sk-space-6));
-  height: calc(var(--sk-space-10) + var(--sk-space-6));
-}
+.Thumbnail[data-size="sm"] { border-radius: var(--sk-radius-sm); }
+.Thumbnail[data-size="md"] { border-radius: var(--sk-radius-md); }
+.Thumbnail[data-size="lg"] { border-radius: var(--sk-radius-lg); }
+.Thumbnail[data-size="xl"] { border-radius: var(--sk-radius-xl); }
 
-.Thumbnail[data-shape="circle"] {
-  border-radius: var(--sk-radius-full);
-}
-.Thumbnail[data-shape="square"][data-size="sm"] {
-  border-radius: var(--sk-radius-sm);
-}
-.Thumbnail[data-shape="square"][data-size="md"] {
-  border-radius: var(--sk-radius-md);
-}
-.Thumbnail[data-shape="square"][data-size="lg"] {
-  border-radius: var(--sk-radius-lg);
-}
-.Thumbnail[data-shape="square"][data-size="xl"] {
-  border-radius: var(--sk-radius-xl);
-}
-
-.Image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.Fallback {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-}
+.Image { composes: image from "../shared/identityTile.module.css"; }
+.Fallback { composes: fallback from "../shared/identityTile.module.css"; }
+/* The logo has its own background, so it fills the tile. */
+.Fallback[data-logo] > svg { width: 100%; height: 100%; }

@@ -1,0 +1,48 @@
+/* A side panel's page navigation (COMPOSITION.md §11): a vertical stack of
+   full-width links. */
+.Root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.Item { composes: row from "../shared/navRow.module.css"; }
+
+/* Softer than the label, until the item is the current page. */
+.ItemIcon { color: var(--sk-color-fg-muted); }
+
+.Item[data-active] { background-color: var(--sk-color-surface-subtle); }
+.Item[data-active] .ItemIcon { color: var(--sk-color-fg); }
+
+.Label {
+  composes: label from "../shared/navRow.module.css";
+  flex: 1 1 0%;
+}
+
+/* Right-edge content: helper text renders smaller and lighter than the
+   label; a Badge brings its own type and colour. Never shrinks — the label
+   truncates first. */
+.Trailing {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 50%;
+  color: var(--sk-color-fg-muted);
+  font: var(--sk-typography-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.TrailingText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Item[data-active] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

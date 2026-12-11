@@ -1,0 +1,114 @@
+.Positioner {
+  outline: none;
+  z-index: var(--sk-z-index-popover);
+}
+
+.Popup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--available-height);
+  overflow-y: auto;
+  min-width: 200px;
+  max-width: min(360px, var(--available-width));
+  overflow-wrap: anywhere;
+  outline: none;
+  padding: var(--sk-space-2);
+  background-color: var(--sk-color-surface);
+  border: none;
+  border-radius: var(--sk-radius-xl);
+  box-shadow: var(--sk-shadow-lg);
+  transform-origin: var(--transform-origin);
+  transition: transform var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              opacity var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.Popup[data-starting-style],
+.Popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.Item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-5);
+  padding: var(--sk-space-4);
+  border-radius: var(--sk-radius-lg);
+  font: var(--sk-typography-body-medium);
+  color: var(--sk-color-fg);
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+.Item[data-highlighted] {
+  background-color: var(--sk-color-surface-subtle);
+}
+.Item[data-disabled] {
+  color: var(--sk-color-fg-disabled);
+}
+
+.Separator {
+  margin: var(--sk-space-2) var(--sk-space-4);
+  height: 1px;
+  background-color: var(--sk-color-border-subtle);
+}
+
+.RadioGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.RadioItemIndicator {
+  display: flex;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--sk-color-fg-muted);
+}
+.RadioItemIndicator[data-unchecked] {
+  display: none;
+}
+
+/* A multi-select option's checkbox: leads the row (the single-select radio
+   check trails it instead), always shown so labels line up. Same recipe
+   as Checkbox, one step smaller to sit with sm icons. */
+.CheckboxItemIndicator {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--sk-space-6);
+  height: var(--sk-space-6);
+  border: 1.5px solid var(--sk-color-border-control);
+  border-radius: var(--sk-radius-sm);
+  color: var(--sk-color-fg-on-contrast);
+  background-color: transparent;
+  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
+              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+}
+.CheckboxItemIndicator[data-checked] {
+  background-color: var(--sk-color-surface-contrast);
+  border-color: var(--sk-color-surface-contrast);
+}
+.CheckboxItemIndicator[data-unchecked] > * {
+  visibility: hidden;
+}
+.Item[data-disabled] .CheckboxItemIndicator {
+  opacity: 0.5;
+}
+
+.CheckboxItemIcon {
+  width: var(--sk-space-5);
+  height: var(--sk-space-5);
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Popup { border: 1px solid CanvasText; }
+  .Item[data-highlighted] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

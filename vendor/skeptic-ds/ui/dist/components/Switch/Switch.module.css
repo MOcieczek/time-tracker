@@ -6,18 +6,17 @@
   width: var(--sk-space-9);
   height: var(--sk-space-7);
   padding: 2px;
-  background-color: var(--sk-color-fg-disabled);
+  background-color: var(--sk-color-border-control);
   border: none;
   border-radius: var(--sk-radius-full);
   transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
 }
-.Switch:hover:not([data-checked]) { background-color: var(--sk-color-border-emphasis); }
 .Switch[data-checked] {
   background-color: var(--sk-color-surface-contrast);
 }
 .Switch:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 var(--sk-ring-width) var(--sk-color-ring), 0 0 0 var(--sk-ring-offset) var(--sk-color-surface);
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: var(--sk-ring-offset);
 }
 .Switch[data-disabled] {
   opacity: 0.5;
@@ -35,5 +34,16 @@
   transition: translate var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
 }
 .Thumb[data-checked] {
-  translate: 12px 0;
+  translate: var(--sk-space-5) 0;
+}
+.Thumb[data-checked]:dir(rtl) {
+  translate: calc(var(--sk-space-5) * -1) 0;
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Switch { border: 1px solid ButtonText; padding: 1px; }
+  .Thumb { background-color: ButtonText; }
+  .Switch[data-checked] { forced-color-adjust: none; background-color: Highlight; border-color: Highlight; }
+  .Switch[data-checked] .Thumb { background-color: HighlightText; }
 }

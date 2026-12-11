@@ -1,19 +1,21 @@
 .Text {
-  line-height: var(--sk-line-height-normal);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
-/* Sizes */
-.Text[data-size="xs"] { font-size: var(--sk-font-size-xs); }
-.Text[data-size="sm"] { font-size: var(--sk-font-size-sm); }
-.Text[data-size="md"] { font-size: var(--sk-font-size-md); }
-.Text[data-size="lg"] { font-size: var(--sk-font-size-lg); }
-.Text[data-size="xl"] { font-size: var(--sk-font-size-xl); line-height: var(--sk-line-height-tight); }
+.Text[data-size="sm"] { font: var(--sk-typography-caption); }
+.Text[data-size="sm"][data-weight="medium"] { font: var(--sk-typography-caption-medium); }
+.Text[data-size="md"] { font: var(--sk-typography-body); }
+.Text[data-size="md"][data-weight="medium"] { font: var(--sk-typography-body-medium); }
+.Text[data-size="lg"] { font: var(--sk-typography-body-lg); }
+.Text[data-size="lg"][data-weight="medium"] { font: var(--sk-typography-body-lg-medium); }
 
-/* Weights */
-.Text[data-weight="normal"] { font-weight: var(--sk-font-weight-normal); }
-.Text[data-weight="medium"] { font-weight: var(--sk-font-weight-medium); }
-.Text[data-weight="semibold"] { font-weight: var(--sk-font-weight-semibold); }
+/* At the line height of the sentence it is in. */
+.Text[data-font="mono"][data-size] {
+  font: var(--sk-typography-code);
+  letter-spacing: var(--sk-letter-spacing-code);
+  line-height: inherit;
+}
 
 /* Variants (color) */
 .Text[data-variant="body"] { color: var(--sk-color-fg); }

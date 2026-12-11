@@ -1,0 +1,9 @@
+.stepper {
+  flex-shrink: 0;
+}
+
+.stepper .input {
+  width: 64px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

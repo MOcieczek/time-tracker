@@ -1,0 +1,10 @@
+.Grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-min)), 1fr));
+}
+
+.Grid[data-gap="4"] { gap: var(--sk-space-4); }
+.Grid[data-gap="5"] { gap: var(--sk-space-5); }
+.Grid[data-gap="6"] { gap: var(--sk-space-6); }
+.Grid[data-gap="7"] { gap: var(--sk-space-7); }
+.Grid[data-gap="8"] { gap: var(--sk-space-8); }

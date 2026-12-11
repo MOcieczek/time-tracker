@@ -1,0 +1,37 @@
+export const meta = {
+    name: "DateField",
+    description: "A TextField for a date: type it, or pick it from a Calendar. The browser shows the typed date in the person's own format, and a form submits it as yyyy-mm-dd.",
+    wraps: null,
+    category: "input",
+    parts: ["DateField"],
+    props: {
+        value: "Date | null (controlled)",
+        defaultValue: "Date | null",
+        onValueChange: "(date: Date | null) => void",
+        min: "Date",
+        max: "Date",
+        calendarLabel: 'string (default "Choose a date")',
+        locale: 'string — for the calendar only (default "en-US")',
+        weekStartsOn: "0–6, from Sunday (default 0)",
+        label: "ReactNode",
+        optional: "boolean or ReactNode",
+        helperText: "ReactNode",
+        error: "boolean",
+        errorMessage: "ReactNode",
+    },
+    dataAttributes: ["data-slot=text-field", "data-slot=text-field-input"],
+    componentTokens: [],
+    examplesFile: "DateField.examples.tsx",
+    thumbnailExample: "Default",
+    defaultSpec: { part: "DateField" },
+    usage: {
+        do: [
+            "Use for any single date in a form. People can type a date they know, such as a birthday.",
+            "Set `min` and `max` when only some days make sense, and say so in `helperText`.",
+        ],
+        dont: [
+            "Don't use Calendar on its own in a form — it has no label and submits nothing.",
+            "Don't use two of these without saying which is the start and which is the end.",
+        ],
+    },
+};

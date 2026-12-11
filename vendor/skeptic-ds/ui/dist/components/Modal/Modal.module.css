@@ -11,6 +11,7 @@
 }
 
 .Popup {
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   position: fixed;
   top: 50%;
@@ -27,7 +28,7 @@
   background-color: var(--sk-color-surface);
   border: 1px solid var(--sk-color-border-subtle);
   border-radius: var(--sk-radius-xxl);
-  box-shadow: var(--sk-shadow-level-3);
+  box-shadow: var(--sk-shadow-lg);
   outline: none;
   transition: transform var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard),
               opacity var(--sk-motion-duration-moderate) var(--sk-motion-easing-standard);
@@ -46,7 +47,6 @@
 
 .Description {
   margin: 0;
-  font: var(--sk-typography-subhead);
-  letter-spacing: var(--sk-letter-spacing-subhead);
+  font: var(--sk-typography-body);
   color: var(--sk-color-fg-muted);
 }

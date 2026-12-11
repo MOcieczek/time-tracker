@@ -13,7 +13,7 @@ export function Variants() {
     return (_jsxs(_Fragment, { children: [_jsx(Button, { variant: "default", children: "Default" }), _jsx(Button, { variant: "secondary", children: "Secondary" }), _jsx(Button, { variant: "outline", children: "Outline" }), _jsx(Button, { variant: "ghost", children: "Ghost" }), _jsx(Button, { variant: "destructive", children: "Destructive" })] }));
 }
 export function Sizes() {
-    return (_jsxs(_Fragment, { children: [_jsx(Button, { size: "sm", children: "Small" }), _jsx(Button, { size: "md", children: "Medium" }), _jsx(Button, { size: "lg", children: "Large" })] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Button, { size: "sm", children: "Small" }), _jsx(Button, { size: "md", children: "Medium" })] }));
 }
 export function Disabled() {
     return _jsx(Button, { disabled: true, children: "Disabled" });
@@ -22,7 +22,7 @@ export function IconVariants() {
     return (_jsxs(_Fragment, { children: [_jsx(Button, { icon: true, label: "Close", variant: "default", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", variant: "secondary", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", variant: "outline", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", variant: "ghost", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", variant: "destructive", children: _jsx(Xmark, {}) })] }));
 }
 export function IconSizes() {
-    return (_jsxs(_Fragment, { children: [_jsx(Button, { icon: true, label: "Close", size: "sm", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", size: "md", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", size: "lg", children: _jsx(Xmark, {}) })] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Button, { icon: true, label: "Close", size: "sm", children: _jsx(Xmark, {}) }), _jsx(Button, { icon: true, label: "Close", size: "md", children: _jsx(Xmark, {}) })] }));
 }
 export function IconDisabled() {
     return (_jsx(Button, { icon: true, label: "Close", disabled: true, children: _jsx(Xmark, {}) }));

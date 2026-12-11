@@ -1,26 +1,39 @@
 .List {
+  composes: strip from "../shared/scrollStrip.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--sk-space-1);
   padding: var(--sk-space-1);
   border-radius: var(--sk-radius-full);
   background-color: var(--sk-color-accent);
+  /* Hug its content rather than stretching full-width when it's a flex
+     item in a container that stretches children on the cross axis (e.g. a
+     column Stack). */
+  align-self: flex-start;
+}
+
+/* fullWidth: a filter/segmented control spanning its container, each tab
+   sharing the row equally — see TabsListProps' fullWidth doc. */
+.List[data-full-width] {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+}
+.List[data-full-width] .Tab {
+  flex: 1;
 }
 
 .Tab {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
+  height: calc(var(--sk-size-control-md) - 2 * var(--sk-space-1));
   padding-inline: var(--sk-space-5);
   border: none;
   border-radius: var(--sk-radius-full);
   background: none;
-  color: var(--sk-color-fg-subtle);
-  font-family: inherit;
-  font-size: var(--sk-font-size-md);
-  font-weight: var(--sk-font-weight-medium);
-  line-height: var(--sk-line-height-relaxed);
+  color: var(--sk-color-fg-muted);
+  font: var(--sk-typography-body-medium);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
@@ -28,13 +41,19 @@
 }
 
 .Tab:hover:not([data-active]) {
-  color: var(--sk-color-fg-muted);
+  color: var(--sk-color-fg);
 }
 
 .Tab[data-active] {
   background-color: var(--sk-color-surface);
   color: var(--sk-color-fg);
-  box-shadow: var(--sk-shadow-xs);
+  box-shadow: var(--sk-shadow-sm);
+}
+
+.Tab:focus-visible {
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  /* Inset: the strip scrolls, which would clip an outer ring. */
+  outline-offset: calc(var(--sk-ring-width) * -1);
 }
 
 .Tab[data-disabled] {
@@ -43,7 +62,15 @@
 }
 
 .Panel {
-  font-size: var(--sk-font-size-md);
-  line-height: var(--sk-line-height-relaxed);
+  font: var(--sk-typography-body);
   color: var(--sk-color-fg);
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Tab[data-active] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
 }

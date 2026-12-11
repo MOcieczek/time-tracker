@@ -9,7 +9,7 @@
   padding: 0;
   margin: 0;
   background-color: transparent;
-  border: 1.5px solid var(--sk-color-fg-disabled);
+  border: 1.5px solid var(--sk-color-border-control);
   border-radius: var(--sk-radius-full);
   transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
               border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
@@ -20,8 +20,8 @@
   border-color: var(--sk-color-surface-contrast);
 }
 .Radio:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 var(--sk-ring-width) var(--sk-color-ring), 0 0 0 var(--sk-ring-offset) var(--sk-color-surface);
+  outline: var(--sk-ring-width) solid var(--sk-color-ring);
+  outline-offset: var(--sk-ring-offset);
 }
 .Radio[data-disabled] {
   opacity: 0.5;
@@ -30,6 +30,7 @@
 .Radio[data-invalid] {
   border-color: var(--sk-color-danger);
 }
+.Radio[data-invalid][data-checked] { background-color: var(--sk-color-danger); }
 
 .Indicator {
   display: flex;
@@ -45,4 +46,10 @@
   height: var(--sk-space-4);
   border-radius: var(--sk-radius-full);
   background-color: var(--sk-color-fg-on-contrast);
+}
+
+/* High-contrast mode drops background colours, so show state with system ones. */
+@media (forced-colors: active) {
+  .Radio[data-checked] { border-color: Highlight; }
+  .Indicator::before { forced-color-adjust: none; background-color: Highlight; }
 }

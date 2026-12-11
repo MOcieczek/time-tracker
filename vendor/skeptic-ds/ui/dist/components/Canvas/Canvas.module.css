@@ -1,0 +1,57 @@
+/* Inset from the page's own bg-subtle background — COMPOSITION.md §1. A
+   corner is only rounded when it's free-floating (a visible gap before the
+   real edge); a corner flush against the real edge stays square. The top is
+   never flush against the actual screen edge — a TopBar (no background of
+   its own) always occupies that boundary instead — so the top stays
+   rounded in both attach states; only the bottom corners ever go square. */
+.Root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  margin-inline: var(--sk-space-4);
+  background-color: var(--sk-color-surface);
+  border-top-left-radius: var(--sk-radius-xxl);
+  border-top-right-radius: var(--sk-radius-xxl);
+  overflow: hidden;
+}
+
+.Root[data-attach="bottom"] {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.Root[data-attach="none"] {
+  margin-top: var(--sk-space-4);
+  margin-bottom: var(--sk-space-4);
+  border-bottom-left-radius: var(--sk-radius-xxl);
+  border-bottom-right-radius: var(--sk-radius-xxl);
+}
+
+.Scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--sk-space-4);
+  overflow-y: auto;
+  padding: var(--sk-space-10) var(--sk-layout-page-margin);
+  box-sizing: border-box;
+}
+
+.Root[data-align="center"] .Scroll { align-items: center; }
+.Root[data-align="start"] .Scroll { align-items: flex-start; }
+
+/* Shares its default width with TopBar.Center, so a Search there lines up with
+   the content below. */
+.Content {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--sk-space-10);
+  width: 100%;
+  max-width: var(--sk-layout-content-max-width);
+}
+.Root[data-width="wide"] .Content { max-width: var(--sk-layout-content-wide-max-width); }
+.Root[data-width="full"] .Content { max-width: none; }

@@ -1,0 +1,51 @@
+.Box {
+  composes: box from "../shared/controlBox.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  width: 100%;
+  height: var(--sk-size-control-md);
+  padding-inline: var(--sk-space-5) var(--sk-space-3);
+}
+
+.Control {
+  composes: control from "../shared/controlBox.module.css";
+  flex: 1;
+  text-overflow: ellipsis;
+}
+
+.Action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--sk-space-8);
+  height: var(--sk-space-8);
+  padding: 0;
+  border: none;
+  border-radius: var(--sk-radius-sm);
+  background: none;
+  color: var(--sk-color-fg-muted);
+  cursor: pointer;
+}
+.Action:hover { color: var(--sk-color-fg); }
+.Action[data-disabled] { cursor: not-allowed; }
+.Action[data-slot="combobox-clear"][data-disabled] { display: none; }
+
+.Positioner { composes: positioner from "../shared/listbox.module.css"; }
+.Popup {
+  composes: popup from "../shared/listbox.module.css";
+  width: var(--anchor-width);
+}
+.List { composes: list from "../shared/listbox.module.css"; }
+.Item { composes: item from "../shared/listbox.module.css"; }
+.ItemText { composes: itemText from "../shared/listbox.module.css"; }
+.ItemIndicator { composes: itemIndicator from "../shared/listbox.module.css"; }
+.Group { composes: group from "../shared/listbox.module.css"; }
+.GroupLabel { composes: groupLabel from "../shared/listbox.module.css"; }
+
+.EmptyText {
+  padding: var(--sk-space-4);
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg-muted);
+}

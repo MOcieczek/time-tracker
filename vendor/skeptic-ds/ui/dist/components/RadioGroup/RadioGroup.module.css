@@ -1,9 +1,14 @@
 .RadioGroup {
   display: flex;
+  overflow-wrap: anywhere;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sk-space-2);
 }
 .RadioGroup[data-disabled] {
   opacity: 0.5;
+}
+/* The group already dims everything inside it — don't dim each control twice. */
+.RadioGroup[data-disabled] [data-disabled] {
+  opacity: 1;
 }

@@ -1,40 +1,17 @@
 .Box {
+  composes: box from "../shared/controlBox.module.css";
   display: flex;
   align-items: center;
   gap: var(--sk-space-5);
-  padding: var(--sk-space-4) var(--sk-space-5);
-  background-color: var(--sk-color-surface-subtle);
-  border: 1px solid transparent;
-  border-radius: var(--sk-radius-lg);
-  transition: background-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
-              border-color var(--sk-motion-duration-fast) var(--sk-motion-easing-standard),
-              box-shadow var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
+  width: 100%;
+  height: var(--sk-size-control-md);
+  padding-inline: var(--sk-space-5);
 }
-.Box:hover:not([data-disabled]) { background-color: var(--sk-color-accent); }
-.Box:focus-within {
-  background-color: var(--sk-color-surface);
-  border-color: var(--sk-color-border-emphasis);
-  box-shadow: var(--sk-shadow-md);
-}
-.Box[data-disabled] { opacity: 0.5; }
 
 .Icon {
   flex-shrink: 0;
   color: var(--sk-color-fg-muted);
 }
 
-.Control {
-  flex: 1 0 0;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  padding: 0;
-  font-size: var(--sk-font-size-lg);
-  line-height: var(--sk-line-height-normal);
-  color: var(--sk-color-fg);
-}
-.Control::placeholder { color: var(--sk-color-fg-disabled); }
-.Control:disabled { cursor: not-allowed; }
-
+.Control { composes: control from "../shared/controlBox.module.css"; }
 .Control::-webkit-search-cancel-button { display: none; }

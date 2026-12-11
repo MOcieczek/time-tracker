@@ -1,0 +1,23 @@
+/* Same floating-chrome weight as Panel (radius scaled down to full since this
+   is a pill, not a rectangular surface): shadow-md, no backdrop. Width/
+   height are intrinsic to content; positioning is the consumer's job. */
+.Toolbar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-3);
+  padding: var(--sk-space-4);
+  background-color: var(--sk-color-surface);
+  border-radius: var(--sk-radius-full);
+  box-shadow: var(--sk-shadow-md);
+}
+
+.Toolbar[data-orientation="vertical"] {
+  flex-direction: column;
+  width: max-content;
+}
+
+/* High-contrast mode drops shadows and background colours, so draw the edge. */
+@media (forced-colors: active) {
+  .Toolbar { border: 1px solid CanvasText; }
+}
