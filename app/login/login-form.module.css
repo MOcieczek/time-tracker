@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-10);
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.title span {
+  display: block;
+}
+
+/* The same light grey as the month's hours on the main page. */
+.title .app {
+  color: color-mix(in srgb, var(--sk-color-fg-muted) 70%, var(--sk-color-surface));
+}
+
+.line.line {
+  flex: 1;
+  width: auto;
+}
+
+.sent {
+  overflow-wrap: anywhere;
+}

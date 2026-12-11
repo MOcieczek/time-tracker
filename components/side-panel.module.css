@@ -1,0 +1,56 @@
+.header,
+.footer {
+  position: sticky;
+  z-index: 1;
+  padding: var(--sk-space-6) var(--sk-space-8);
+  background: var(--sk-color-surface);
+}
+
+.header {
+  top: 0;
+  border-bottom: 1px solid var(--sk-color-border-subtle);
+}
+
+.body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--sk-space-9);
+  padding: var(--sk-space-6) var(--sk-space-8) var(--sk-space-8);
+}
+
+.footer {
+  bottom: 0;
+  border-top: 1px solid var(--sk-color-border-subtle);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sk-space-4);
+  align-items: start;
+}
+
+.row[data-columns="postal"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* On a phone two dates only just fit side by side, so take space from around them. */
+@media (max-width: 640px) {
+  .header,
+  .footer,
+  .body {
+    padding-inline: var(--sk-space-6);
+  }
+
+  .row input[type="date"] {
+    margin-inline: calc(-1 * var(--sk-space-2)) calc(-1 * var(--sk-space-4));
+  }
+}
+
+@media (max-width: 359px) {
+  .row[data-columns="equal"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sk-space-6);
+  }
+}

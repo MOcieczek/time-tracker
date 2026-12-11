@@ -26,10 +26,11 @@ export function ClientsMenu({
     <Menu.Root>
       <Menu.Trigger
         render={
-          <Button icon label="Clients" variant="ghost">
-            <Icon>
+          <Button variant="secondary">
+            <Icon size="sm">
               <Group />
             </Icon>
+            Clients
           </Button>
         }
       />

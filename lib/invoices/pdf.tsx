@@ -44,13 +44,13 @@ export type InvoicePdfData = {
     postalCode: string;
     city: string;
     country: string;
-    phone: string;
-    email: string;
+    phone: string | null;
+    email: string | null;
     orgNumber: string;
     vatNumber: string;
-    bankgiro: string;
-    iban: string;
-    bic: string;
+    bankgiro: string | null;
+    iban: string | null;
+    bic: string | null;
   };
   buyer: {
     legalName: string;
@@ -159,6 +159,8 @@ export function InvoicePdfDocument({ data }: { data: InvoicePdfData }) {
   const buyerCityLine = [data.buyer.postalCode, data.buyer.city]
     .filter(Boolean)
     .join(" ");
+  // The name is highlighted, the company form after it isn't.
+  const [, sellerName, sellerSuffix] = data.seller.legalName.match(/^(.*?)( AB)?$/) ?? [];
 
   return (
     <Document>
@@ -176,7 +178,7 @@ export function InvoicePdfDocument({ data }: { data: InvoicePdfData }) {
           <View style={styles.metaCol}>
             <MetaRow label="Invoice #" value={String(data.invoiceNumber)} />
             <MetaRow
-              label="Customer #"
+              label="Client #"
               value={
                 data.customerNumber != null
                   ? String(data.customerNumber).padStart(3, "0")
@@ -255,20 +257,31 @@ export function InvoicePdfDocument({ data }: { data: InvoicePdfData }) {
         <View style={styles.footer} fixed>
           <View style={styles.footerCol}>
             <Text style={styles.footerLine}>
-              <Text style={styles.footerHighlight}>Skeptic</Text> AB
+              <Text style={styles.footerHighlight}>{sellerName}</Text>
+              {sellerSuffix}
             </Text>
             <Text style={styles.footerLine}>{data.seller.addressLine1}</Text>
             <Text style={styles.footerLine}>
               {data.seller.postalCode} {data.seller.city}
             </Text>
             <Text style={styles.footerLine}>{data.seller.country}</Text>
-            <Text style={styles.footerLine}>{data.seller.phone}</Text>
-            <Text style={styles.footerLine}>{data.seller.email}</Text>
+            {data.seller.phone ? (
+              <Text style={styles.footerLine}>{data.seller.phone}</Text>
+            ) : null}
+            {data.seller.email ? (
+              <Text style={styles.footerLine}>{data.seller.email}</Text>
+            ) : null}
           </View>
           <View style={styles.footerCol}>
-            <Text style={styles.footerLine}>Bankgiro {data.seller.bankgiro}</Text>
-            <Text style={styles.footerLine}>SWIFT-BIC {data.seller.bic}</Text>
-            <Text style={styles.footerLine}>IBAN {data.seller.iban}</Text>
+            {data.seller.bankgiro ? (
+              <Text style={styles.footerLine}>Bankgiro {data.seller.bankgiro}</Text>
+            ) : null}
+            {data.seller.bic ? (
+              <Text style={styles.footerLine}>SWIFT-BIC {data.seller.bic}</Text>
+            ) : null}
+            {data.seller.iban ? (
+              <Text style={styles.footerLine}>IBAN {data.seller.iban}</Text>
+            ) : null}
             <Text style={styles.footerLine}>Org.nr {data.seller.orgNumber}</Text>
             <Text style={styles.footerLine}>VAT nr {data.seller.vatNumber}</Text>
           </View>

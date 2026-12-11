@@ -13,13 +13,11 @@ const MAX = 24;
 export function HoursStepper({
   name,
   hours,
-  disabled,
   onChange,
 }: {
   /** Whose hours, for screen readers. */
   name: string;
   hours: number;
-  disabled?: boolean;
   onChange: (hours: number) => void;
 }) {
   // What's being typed, which isn't always a number yet ("1,"). Null when not typing.
@@ -42,7 +40,7 @@ export function HoursStepper({
         icon
         label={`Less time for ${name}`}
         variant="ghost"
-        disabled={disabled || hours <= 0}
+        disabled={hours <= 0}
         onClick={() => step(-STEP)}
       >
         <Icon size="sm">
@@ -55,7 +53,6 @@ export function HoursStepper({
         inputMode="decimal"
         autoComplete="off"
         placeholder="0"
-        disabled={disabled}
         value={draft ?? (hours > 0 ? formatHours(hours) : "")}
         onChange={(event) => type(event.target.value)}
         onFocus={(event) => event.target.select()}
@@ -65,7 +62,7 @@ export function HoursStepper({
         icon
         label={`More time for ${name}`}
         variant="ghost"
-        disabled={disabled || hours >= MAX}
+        disabled={hours >= MAX}
         onClick={() => step(STEP)}
       >
         <Icon size="sm">

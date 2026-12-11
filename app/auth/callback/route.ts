@@ -8,7 +8,9 @@ export async function GET(request: Request) {
   const oauthError = searchParams.get("error_description") ?? searchParams.get("error");
 
   if (oauthError) {
-    return NextResponse.redirect(new URL("/login?error=oauth", origin));
+    // An old or used email link also comes back as an error, "otp_expired".
+    const isEmailLink = searchParams.get("error_code")?.startsWith("otp_");
+    return NextResponse.redirect(new URL(`/login?error=${isEmailLink ? "auth" : "oauth"}`, origin));
   }
 
   if (code) {

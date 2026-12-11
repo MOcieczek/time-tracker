@@ -163,6 +163,60 @@ export type Database = {
         }
         Relationships: []
       }
+      company_details: {
+        Row: {
+          address_line1: string
+          bankgiro: string | null
+          bic: string | null
+          city: string
+          country: string
+          created_at: string
+          email: string | null
+          iban: string | null
+          legal_name: string
+          org_number: string
+          phone: string | null
+          postal_code: string
+          updated_at: string
+          user_id: string
+          vat_number: string
+        }
+        Insert: {
+          address_line1: string
+          bankgiro?: string | null
+          bic?: string | null
+          city: string
+          country: string
+          created_at?: string
+          email?: string | null
+          iban?: string | null
+          legal_name: string
+          org_number: string
+          phone?: string | null
+          postal_code: string
+          updated_at?: string
+          user_id?: string
+          vat_number: string
+        }
+        Update: {
+          address_line1?: string
+          bankgiro?: string | null
+          bic?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          email?: string | null
+          iban?: string | null
+          legal_name?: string
+          org_number?: string
+          phone?: string | null
+          postal_code?: string
+          updated_at?: string
+          user_id?: string
+          vat_number?: string
+        }
+        Relationships: []
+      }
       invoices: {
         Row: {
           buyer: Json

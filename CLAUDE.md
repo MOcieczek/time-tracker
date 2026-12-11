@@ -9,7 +9,9 @@ Two sign-in methods on `/login`, both landing on the shared `/auth/callback` rou
 
 Because of that, `ALLOWED_EMAIL` is enforced centrally in `lib/supabase/proxy.ts` (runs on every request): if a session's `user.email` doesn't match `ALLOWED_EMAIL`, the middleware signs them out and redirects to `/login?error=unauthorized`. This covers both sign-in methods uniformly.
 
-`app/auth/callback/route.ts` also redirects to `/login?error=oauth` if Google's OAuth flow fails or is cancelled (Supabase appends `error`/`error_description` to the callback URL in that case).
+`app/auth/callback/route.ts` also redirects to `/login?error=oauth` if Google's OAuth flow fails or is cancelled (Supabase appends `error`/`error_description` to the callback URL in that case). An old or used email link comes back the same way with an `error_code` starting with `otp_`; that one goes to `/login?error=auth`.
+
+The login form never says whether an address has an account: after asking for a link it always shows "Check your email". Email links only work in the browser they were asked from, because of PKCE.
 
 ### Provider setup required (one-time, in each dashboard)
 
@@ -22,11 +24,15 @@ Because of that, `ALLOWED_EMAIL` is enforced centrally in `lib/supabase/proxy.ts
 
 ## Main page
 
-Everything is on one page, `components/dashboard.tsx`: the month's totals, then a card per client with hours for the chosen day.
+Everything is on one page, `components/dashboard.tsx`: the month's totals, then a card per client with hours for the chosen day. One date button at the top picks the day, and the month's totals follow it.
 
 - **Hours save by themselves** (`components/use-autosave.ts`): shortly after they stop changing, each client and day on its own. A failed save goes back to the last saved hours and says so.
 - **Invoices** are created from a dialog that shows the amounts first, because creating one assigns its invoice number for good. `generateMonthInvoices` only touches the clients it's given.
-- **Clients**, past ones included, are in the menu at the top right.
+- **Clients**, past ones included, are in the Clients menu at the top right. The avatar next to it opens Company and Log out.
+- **Company details** (`company_details`, one row per user) are printed on the invoices. Without a row, creating invoices stops with a message. The logo on the PDF and "Skeptic" in its file name are fixed in the code.
+- **Wording**: always "client" in what people read, never "customer". The database column is still `customer_number`.
+- **Panels** (`components/side-panel.tsx`) are shared by the client and company forms. Help for a field goes in its `infoText` (an info icon), not under the field.
+- **Loading** uses skeletons in the shape of the page: `app/(main)/loading.tsx` when opening the app, and the same pieces in the cards when the month changes. The `(main)` folder keeps that loading page away from `/login`.
 - **Skeptic DS** is copied into `vendor/skeptic-ds` (built `dist`, styles and tokens), so Vercel can build without the design system's repo. To update it, copy those folders again, but keep the `package.json` files here: the originals use `workspace:` links that npm can't install.
 
 ## Calendar sync

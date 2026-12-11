@@ -8,28 +8,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-8);
-}
-
-.day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-5);
+  /* Further from the cards than its own parts are from each other. */
+  margin-bottom: var(--sk-space-4);
 }
 
 .cards {
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-6);
-}
-
-.summary,
-.cards {
-  transition: opacity var(--sk-motion-duration-fast) var(--sk-motion-easing-standard);
-}
-
-.summary[data-loading],
-.cards[data-loading] {
-  opacity: 0.5;
 }
 
 .sentence span {
@@ -46,7 +32,62 @@
   align-self: flex-start;
 }
 
+/* Keeps both lines at their full height: as plain blocks, their margins would merge. */
+.loadingSentence {
+  display: flex;
+  flex-direction: column;
+}
+
+.loadingHours {
+  width: 290px;
+}
+
+.loadingAmounts {
+  width: 330px;
+}
+
+.loadingSplit {
+  display: block;
+  width: 140px;
+}
+
+/* As tall as the date button. */
+.loadingDate {
+  display: flex;
+  align-items: center;
+  height: var(--sk-size-control-md);
+}
+
+.loadingDate > * {
+  width: 130px;
+}
+
+.loadingClients,
+.loadingButton {
+  height: var(--sk-size-control-md);
+}
+
+/* Doubled so they win over the skeleton's own corners. */
+.loadingClients.loadingClients {
+  width: 102px;
+  border-radius: var(--sk-radius-full);
+}
+
+.loadingButton.loadingButton {
+  width: 138px;
+  border-radius: var(--sk-radius-full);
+}
+
+.loadingAvatar {
+  width: 40px;
+  height: 40px;
+}
+
 @media (max-width: 639px) {
+  .loadingButton.loadingButton {
+    width: 100%;
+  }
+
   .sentence.sentence {
     font: var(--sk-typography-heading-2);
     letter-spacing: var(--sk-letter-spacing-heading-2);

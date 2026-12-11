@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Check, NavArrowDown, Xmark } from "iconoir-react";
+import { Check, NavArrowDown, Trash } from "iconoir-react";
 import {
   Button,
   DateField,
-  Drawer,
   Icon,
   Select,
-  Separator,
   Stack,
   Text,
   TextField,
@@ -17,6 +15,7 @@ import type { Tables } from "@/lib/database.types";
 import { createClientRecord, fetchSiteIcon, updateClientRecord } from "@/app/actions";
 import { dateToIso, isoToDate, todayIso } from "@/lib/dates";
 import { ClientThumbnail } from "@/components/client-thumbnail";
+import { FieldRow, PanelSection, SidePanel } from "@/components/side-panel";
 import styles from "@/components/client-form.module.css";
 
 type Client = Tables<"clients">;
@@ -26,6 +25,12 @@ type VatTreatment = Client["vat_treatment"];
 function minorToInput(minor: number | null): string {
   if (minor == null) return "";
   return (minor / 100).toFixed(2).replace(/\.00$/, "");
+}
+
+function titleFor(client: Client | null): string {
+  if (!client) return "Add client";
+  if (client.customer_number == null) return "Edit client";
+  return `Client #${String(client.customer_number).padStart(3, "0")}`;
 }
 
 const BILLING_MODELS: { label: string; value: BillingModel }[] = [
@@ -181,8 +186,7 @@ export function ClientForm({
     setLogoUrl(result.data.url);
   }
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSave() {
     setError(null);
     setIsSaving(true);
     const input = {
@@ -223,306 +227,229 @@ export function ClientForm({
   }
 
   return (
-    <Drawer.Root
-      open
-      modal={false}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+    <SidePanel
+      title={titleFor(client)}
+      error={error}
+      isSaving={isSaving}
+      onClose={onClose}
+      onSave={handleSave}
     >
-      <Drawer.Portal>
-        <Drawer.Popup aria-labelledby="client-form-title" variant="floating">
-          <Stack
-            direction="row"
-            justify="between"
-            align="center"
-            style={{
-              position: "sticky",
-              top: 0,
-              zIndex: 1,
-              padding: "var(--sk-space-6) var(--sk-space-8)",
-              background: "var(--sk-color-surface)",
-              borderBottom: "1px solid var(--sk-color-border-subtle)",
-            }}
-          >
-            <Stack direction="row" align="center" gap="3">
-              <Drawer.Title id="client-form-title" style={{ padding: 0 }}>
-                {client ? "Edit client" : "Add client"}
-              </Drawer.Title>
-              {client?.customer_number != null ? (
-                <Text variant="muted" size="sm">
-                  Customer #{String(client.customer_number).padStart(3, "0")}
-                </Text>
-              ) : null}
-            </Stack>
-            <Drawer.Close
-              render={
-                <Button icon label="Close" variant="ghost" size="sm">
-                  <Xmark />
-                </Button>
-              }
-            />
-          </Stack>
-
-          <form id="client-form" onSubmit={onSubmit} className={styles.body}>
-            <Stack direction="column" gap="8" style={{ gap: "var(--sk-space-9)" }}>
-              <Stack direction="column" gap="6">
-                <Stack direction="column" gap="2">
-                  <Stack direction="row" align="center" gap="4">
-                    <ClientThumbnail id={client?.id ?? ""} name={name} logoUrl={logoUrl} />
-                    <Stack direction="row" align="end" gap="2" style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <TextField
-                          label="Company website"
-                          value={websiteInput}
-                          onChange={(e) => setWebsiteInput(e.target.value)}
-                          placeholder="https://acme.com"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleFetchLogo}
-                        disabled={isFetchingLogo || !websiteInput.trim()}
-                      >
-                        {isFetchingLogo ? "Fetching…" : "Fetch logo"}
-                      </Button>
-                    </Stack>
-                  </Stack>
-                  {logoError ? (
-                    <Text variant="danger" size="sm">
-                      {logoError}
-                    </Text>
-                  ) : null}
-                  {logoUrl ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setLogoUrl(null)}
-                      style={{ alignSelf: "flex-start" }}
-                    >
-                      Remove logo
-                    </Button>
-                  ) : null}
-                </Stack>
-
-                <TextField
-                  label="Name"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-
-                <DateField
-                  label="Start date"
-                  required
-                  locale="en-GB"
-                  weekStartsOn={1}
-                  value={startDateInput ? isoToDate(startDateInput) : null}
-                  onValueChange={(date) => setStartDateInput(date ? dateToIso(date) : "")}
-                  helperText="A month this client starts mid-way through bills half the retainer if it falls after the 15th, full otherwise. No earlier months are billed."
-                />
-
-                <DateField
-                  label="End date"
-                  optional
-                  locale="en-GB"
-                  weekStartsOn={1}
-                  min={startDateInput ? isoToDate(startDateInput) : undefined}
-                  value={endDateInput ? isoToDate(endDateInput) : null}
-                  onValueChange={(date) => setEndDateInput(date ? dateToIso(date) : "")}
-                  helperText="The last day you work for this client. That month bills half the retainer if it falls on or before the 15th, full otherwise. No later months are billed."
-                />
-
-                <LabeledSelect
-                  label="Billing model"
-                  value={billingModel}
-                  items={BILLING_MODELS}
-                  onValueChange={setBillingModel}
-                />
-
-                <LabeledSelect
-                  label="Currency"
-                  value={currency}
-                  items={CURRENCIES}
-                  onValueChange={setCurrency}
-                />
-
-                {showHourly ? (
-                  <TextField
-                    label={`Hourly rate (${currency})`}
-                    inputMode="decimal"
-                    value={hourlyRateInput}
-                    onChange={(e) => setHourlyRateInput(e.target.value)}
-                    placeholder="0.00"
-                  />
-                ) : null}
-
-                {showRetainer ? (
-                  <TextField
-                    label={`Monthly retainer (${currency})`}
-                    inputMode="decimal"
-                    value={monthlyRetainerInput}
-                    onChange={(e) => setMonthlyRetainerInput(e.target.value)}
-                    placeholder="0.00"
-                  />
-                ) : null}
-
-                {showIncludedHours ? (
-                  <TextField
-                    label="Hours included in retainer"
-                    inputMode="decimal"
-                    value={includedHoursInput}
-                    onChange={(e) => setIncludedHoursInput(e.target.value)}
-                    placeholder="0"
-                    helperText="Hours beyond this are billed at the hourly rate."
-                  />
-                ) : null}
-              </Stack>
-
-              <Stack direction="column" gap="6">
-                <div>
-                  <Text
-                    size="md"
-                    weight="medium"
-                    className={styles.sectionLabel}
-                  >
-                    Calendar matching
-                  </Text>
-                  <Separator orientation="horizontal" />
-                </div>
-                <TextField
-                  label="Emails / domains"
-                  value={emailsInput}
-                  onChange={(e) => setEmailsInput(e.target.value)}
-                  placeholder="anna@legora.com, legora.com"
-                  helperText="Comma-separated. Meetings with these attendees count as this client's hours."
-                />
-                <TextField
-                  label="Title aliases"
-                  value={aliasesInput}
-                  onChange={(e) => setAliasesInput(e.target.value)}
-                  placeholder="Project Falcon"
-                  helperText="Other names for this client to match in event titles."
-                />
-              </Stack>
-
-              <Stack direction="column" gap="6">
-                <div>
-                  <Text
-                    size="md"
-                    weight="medium"
-                    className={styles.sectionLabel}
-                  >
-                    Invoice details
-                  </Text>
-                  <Separator orientation="horizontal" />
-                </div>
-
-                <div className={styles.row2}>
-                  <TextField
-                    label="Contact person"
-                    value={contactPerson}
-                    onChange={(e) => setContactPerson(e.target.value)}
-                  />
-                  <TextField
-                    label="Contact email"
-                    type="email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                  />
-                </div>
-
-                <TextField
-                  label="Legal / company name"
-                  value={legalName}
-                  onChange={(e) => setLegalName(e.target.value)}
-                  placeholder={name || "As printed on the invoice"}
-                />
-
-                <TextField
-                  label="Address"
-                  value={addressLine1}
-                  onChange={(e) => setAddressLine1(e.target.value)}
-                />
-
-                <div className={styles.rowPostal}>
-                  <TextField
-                    label="Postal code"
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                  />
-                  <TextField
-                    label="City"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                  />
-                </div>
-
-                <TextField
-                  label="Country"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                />
-
-                <div className={styles.row2}>
-                  <TextField
-                    label="Org. number"
-                    value={orgNumber}
-                    onChange={(e) => setOrgNumber(e.target.value)}
-                  />
-                  <TextField
-                    label="VAT number"
-                    value={vatNumber}
-                    onChange={(e) => setVatNumber(e.target.value)}
-                  />
-                </div>
-
-                <LabeledSelect
-                  label="VAT treatment"
-                  value={vatTreatment}
-                  items={VAT_TREATMENTS}
-                  onValueChange={setVatTreatment}
-                />
-
-                <TextField
-                  label="Payment terms (days)"
-                  inputMode="numeric"
-                  value={paymentTermsDaysInput}
-                  onChange={(e) => setPaymentTermsDaysInput(e.target.value)}
-                  placeholder="30"
-                />
-              </Stack>
-
-              {error ? (
-                <Text variant="danger" size="sm">
-                  {error}
-                </Text>
-              ) : null}
-            </Stack>
-          </form>
-
-          <Stack
-            direction="row"
-            justify="end"
-            gap="2"
-            style={{
-              position: "sticky",
-              bottom: 0,
-              zIndex: 1,
-              padding: "var(--sk-space-6) var(--sk-space-8)",
-              background: "var(--sk-color-surface)",
-              borderTop: "1px solid var(--sk-color-border-subtle)",
-            }}
-          >
-            <Drawer.Close render={<Button variant="secondary">Cancel</Button>} />
-            <Button type="submit" form="client-form" disabled={isSaving}>
-              {isSaving ? "Saving…" : "Save"}
+      <PanelSection>
+        <Stack direction="column" gap="2">
+          <Stack direction="row" align="end" gap="2">
+            <div className={styles.logo}>
+              <ClientThumbnail id={client?.id ?? ""} name={name} logoUrl={logoUrl} />
+            </div>
+            <div className={styles.website}>
+              <TextField
+                label="Company website"
+                value={websiteInput}
+                onChange={(e) => setWebsiteInput(e.target.value)}
+                placeholder="https://acme.com"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              aria-label="Fetch logo"
+              onClick={handleFetchLogo}
+              disabled={isFetchingLogo || !websiteInput.trim()}
+            >
+              {isFetchingLogo ? (
+                "Fetching…"
+              ) : (
+                <span>
+                  Fetch<span className={styles.wideOnly}> logo</span>
+                </span>
+              )}
             </Button>
+            {logoUrl ? (
+              <Button
+                icon
+                label="Delete logo"
+                type="button"
+                variant="ghost"
+                disabled={isFetchingLogo}
+                onClick={() => setLogoUrl(null)}
+              >
+                <Trash />
+              </Button>
+            ) : null}
           </Stack>
-        </Drawer.Popup>
-      </Drawer.Portal>
-    </Drawer.Root>
+          {logoError ? (
+            <Text variant="danger" size="sm" role="alert">
+              {logoError}
+            </Text>
+          ) : null}
+        </Stack>
+
+        <TextField
+          label="Name"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+
+        <FieldRow>
+          <DateField
+            label="Start date"
+            required
+            locale="en-GB"
+            weekStartsOn={1}
+            value={startDateInput ? isoToDate(startDateInput) : null}
+            onValueChange={(date) => setStartDateInput(date ? dateToIso(date) : "")}
+            infoText="If they start after the 15th, you bill half the retainer that month."
+          />
+          <DateField
+            label="End date"
+            optional
+            locale="en-GB"
+            weekStartsOn={1}
+            min={startDateInput ? isoToDate(startDateInput) : undefined}
+            value={endDateInput ? isoToDate(endDateInput) : null}
+            onValueChange={(date) => setEndDateInput(date ? dateToIso(date) : "")}
+            infoText="The last day you work for them. If it’s the 15th or earlier, you bill half the retainer that month."
+          />
+        </FieldRow>
+
+        <LabeledSelect
+          label="Billing model"
+          value={billingModel}
+          items={BILLING_MODELS}
+          onValueChange={setBillingModel}
+        />
+
+        <LabeledSelect
+          label="Currency"
+          value={currency}
+          items={CURRENCIES}
+          onValueChange={setCurrency}
+        />
+
+        {showHourly ? (
+          <TextField
+            label={`Hourly rate (${currency})`}
+            inputMode="decimal"
+            value={hourlyRateInput}
+            onChange={(e) => setHourlyRateInput(e.target.value)}
+            placeholder="0.00"
+          />
+        ) : null}
+
+        {showRetainer ? (
+          <TextField
+            label={`Monthly retainer (${currency})`}
+            inputMode="decimal"
+            value={monthlyRetainerInput}
+            onChange={(e) => setMonthlyRetainerInput(e.target.value)}
+            placeholder="0.00"
+          />
+        ) : null}
+
+        {showIncludedHours ? (
+          <TextField
+            label="Hours included in retainer"
+            inputMode="decimal"
+            value={includedHoursInput}
+            onChange={(e) => setIncludedHoursInput(e.target.value)}
+            placeholder="0"
+            infoText="Hours beyond this are billed at the hourly rate."
+          />
+        ) : null}
+      </PanelSection>
+
+      <PanelSection title="Calendar matching">
+        <TextField
+          label="Emails / domains"
+          value={emailsInput}
+          onChange={(e) => setEmailsInput(e.target.value)}
+          placeholder="anna@legora.com, legora.com"
+          infoText="Calls with these people count as hours for this client. Put a comma between them."
+        />
+        <TextField
+          label="Title aliases"
+          value={aliasesInput}
+          onChange={(e) => setAliasesInput(e.target.value)}
+          placeholder="Project Falcon"
+          infoText="Other names this client goes by in the titles of your calls."
+        />
+      </PanelSection>
+
+      <PanelSection title="Invoice details">
+        <FieldRow>
+          <TextField
+            label="Contact person"
+            value={contactPerson}
+            onChange={(e) => setContactPerson(e.target.value)}
+          />
+          <TextField
+            label="Contact email"
+            type="email"
+            value={contactEmail}
+            onChange={(e) => setContactEmail(e.target.value)}
+          />
+        </FieldRow>
+
+        <TextField
+          label="Legal / company name"
+          value={legalName}
+          onChange={(e) => setLegalName(e.target.value)}
+          placeholder={name || "As printed on the invoice"}
+        />
+
+        <TextField
+          label="Address"
+          value={addressLine1}
+          onChange={(e) => setAddressLine1(e.target.value)}
+        />
+
+        <FieldRow columns="postal">
+          <TextField
+            label="Postal code"
+            value={postalCode}
+            onChange={(e) => setPostalCode(e.target.value)}
+          />
+          <TextField
+            label="City"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+        </FieldRow>
+
+        <TextField
+          label="Country"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+        />
+
+        <FieldRow>
+          <TextField
+            label="Org. number"
+            value={orgNumber}
+            onChange={(e) => setOrgNumber(e.target.value)}
+          />
+          <TextField
+            label="VAT number"
+            value={vatNumber}
+            onChange={(e) => setVatNumber(e.target.value)}
+          />
+        </FieldRow>
+
+        <LabeledSelect
+          label="VAT treatment"
+          value={vatTreatment}
+          items={VAT_TREATMENTS}
+          onValueChange={setVatTreatment}
+        />
+
+        <TextField
+          label="Payment terms (days)"
+          inputMode="numeric"
+          value={paymentTermsDaysInput}
+          onChange={(e) => setPaymentTermsDaysInput(e.target.value)}
+          placeholder="30"
+        />
+      </PanelSection>
+    </SidePanel>
   );
 }

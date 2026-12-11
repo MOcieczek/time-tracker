@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getClients, getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
+import { getClients, getCompany, getMonthEntries, getMonthCalendarEvents } from "@/app/actions";
 import { currentYearMonth, formatYearMonth } from "@/lib/dates";
 import { Dashboard } from "@/components/dashboard";
 import { redirect } from "next/navigation";
@@ -14,14 +14,21 @@ export default async function HomePage() {
   }
 
   const { year, month } = currentYearMonth();
-  const [clients, entries, calendarEvents] = await Promise.all([
+  const [clients, company, entries, calendarEvents] = await Promise.all([
     getClients(),
+    getCompany(),
     getMonthEntries(year, month),
     getMonthCalendarEvents(year, month),
   ]);
 
   return (
     <Dashboard
+      account={{
+        email: user.email ?? "",
+        name: user.user_metadata.full_name ?? "",
+        imageUrl: user.user_metadata.avatar_url ?? null,
+      }}
+      initialCompany={company}
       initialClients={clients}
       initialYear={year}
       initialMonth={month}

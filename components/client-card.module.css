@@ -2,11 +2,11 @@
   min-width: 0;
 }
 
-.numbers {
+/* Doubled, like the two below, so they win over Text's own font. */
+.numbers.numbers {
   font-variant-numeric: tabular-nums;
 }
 
-/* Doubled so they win over Text's own font. */
 .hours.hours {
   font: var(--sk-typography-heading-1);
   font-variant-numeric: tabular-nums;
@@ -18,4 +18,50 @@
   letter-spacing: var(--sk-letter-spacing-heading-3);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.shortDay {
+  display: none;
+}
+
+/* One step smaller, like the month's sentence. */
+@media (max-width: 639px) {
+  .hours.hours {
+    font: var(--sk-typography-heading-2);
+    letter-spacing: var(--sk-letter-spacing-heading-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .amount.amount {
+    font: var(--sk-typography-body-lg-medium);
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fullDay {
+    display: none;
+  }
+
+  .shortDay {
+    display: inline;
+  }
+}
+
+.loadingText {
+  display: block;
+}
+
+/* As large as a thumbnail. */
+.loadingThumbnail {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
+/* Where the hours go, with room for the plus button after it. */
+.loadingInput {
+  flex-shrink: 0;
+  width: 64px;
+  height: var(--sk-size-control-md);
+  margin-inline-end: calc(var(--sk-size-control-md) + var(--sk-space-1));
 }

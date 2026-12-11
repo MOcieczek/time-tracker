@@ -16,7 +16,6 @@ import {
   sumCalendarHours,
   vatNoteFor,
 } from "@/lib/billing";
-import { SELLER } from "@/lib/company";
 import { renderInvoicePdf } from "@/lib/invoices/generate";
 import { runCalendarSync } from "@/lib/calendar-sync/run-sync";
 import type { Tables, TablesInsert } from "@/lib/database.types";
@@ -117,6 +116,11 @@ export type ClientFormInput = {
   logoUrl: string | null;
 };
 
+function trimmedOrNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
 function parseCommaList(input: string): string[] {
   return input
     .split(",")
@@ -190,11 +194,6 @@ function buildClientPayload(input: ClientFormInput): {
     return { payload: {} as never, error: "Enter valid payment terms (days)." };
   }
 
-  const trimmedOrNull = (value: string) => {
-    const trimmed = value.trim();
-    return trimmed === "" ? null : trimmed;
-  };
-
   return {
     payload: {
       name,
@@ -222,6 +221,76 @@ function buildClientPayload(input: ClientFormInput): {
       logo_url: input.logoUrl,
     },
   };
+}
+
+/** The user's own company, as printed on their invoices. */
+export async function getCompany(): Promise<Tables<"company_details"> | null> {
+  const supabase = await createSupabaseClient();
+  const { data, error } = await supabase.from("company_details").select("*").maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export type CompanyFormInput = {
+  legalName: string;
+  addressLine1: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  orgNumber: string;
+  vatNumber: string;
+  email: string;
+  phone: string;
+  iban: string;
+  bic: string;
+  bankgiro: string;
+};
+
+export async function saveCompany(
+  input: CompanyFormInput,
+): Promise<ActionResult<Tables<"company_details">>> {
+  const payload: TablesInsert<"company_details"> = {
+    legal_name: input.legalName.trim(),
+    address_line1: input.addressLine1.trim(),
+    postal_code: input.postalCode.trim(),
+    city: input.city.trim(),
+    country: input.country.trim(),
+    org_number: input.orgNumber.trim(),
+    vat_number: input.vatNumber.trim(),
+    email: trimmedOrNull(input.email),
+    phone: trimmedOrNull(input.phone),
+    iban: trimmedOrNull(input.iban),
+    bic: trimmedOrNull(input.bic),
+    bankgiro: trimmedOrNull(input.bankgiro),
+  };
+  if (
+    !payload.legal_name ||
+    !payload.address_line1 ||
+    !payload.postal_code ||
+    !payload.city ||
+    !payload.country ||
+    !payload.org_number ||
+    !payload.vat_number
+  ) {
+    return { ok: false, error: "Fill in your company's name, address, org. number and VAT number." };
+  }
+  if (!payload.iban && !payload.bankgiro) {
+    return { ok: false, error: "Add an IBAN or a Bankgiro, so clients can pay you." };
+  }
+
+  const supabase = await createSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "You're logged out. Log in and try again." };
+
+  const { data, error } = await supabase
+    .from("company_details")
+    .upsert({ ...payload, user_id: user.id }, { onConflict: "user_id" })
+    .select("*")
+    .single();
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data };
 }
 
 const SITE_ICON_FETCH_TIMEOUT_MS = 8000;
@@ -422,6 +491,14 @@ export async function generateMonthInvoices(
   month: number,
   clientIds: string[],
 ): Promise<ActionResult<GeneratedInvoice[]>> {
+  const company = await getCompany();
+  if (!company) {
+    return {
+      ok: false,
+      error: "Add your company details first. Open Company from the menu in the top right corner.",
+    };
+  }
+
   try {
     await runCalendarSync();
   } catch (error) {
@@ -576,7 +653,20 @@ export async function generateMonthInvoices(
       issueDate,
       dueDate,
       paymentTermsDays,
-      seller: SELLER,
+      seller: {
+        legalName: company.legal_name,
+        addressLine1: company.address_line1,
+        postalCode: company.postal_code,
+        city: company.city,
+        country: company.country,
+        phone: company.phone,
+        email: company.email,
+        orgNumber: company.org_number,
+        vatNumber: company.vat_number,
+        bankgiro: company.bankgiro,
+        iban: company.iban,
+        bic: company.bic,
+      },
       buyer,
       currency: client.currency,
       lines: breakdown.lines,

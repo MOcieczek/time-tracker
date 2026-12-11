@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Separator, Stack, Text } from "@skeptic-ds/ui";
+import { Card, Separator, Skeleton, Stack, Text } from "@skeptic-ds/ui";
 import { formatHours, formatMoneyShort, hasEndedBy } from "@/lib/billing";
 import { addDaysIso, formatDayMonth } from "@/lib/dates";
 import { describeBilling, formatSplit, type ClientMonth } from "@/lib/month-summary";
@@ -17,7 +17,7 @@ export function ClientCard({
   today,
   dayWorkHours,
   dayCallHours,
-  disabled,
+  loading,
   onHoursChange,
 }: {
   summary: ClientMonth;
@@ -27,7 +27,8 @@ export function ClientCard({
   today: string;
   dayWorkHours: number;
   dayCallHours: number;
-  disabled: boolean;
+  /** The month's hours aren't here yet. */
+  loading: boolean;
   onHoursChange: (hours: number) => void;
 }) {
   const { client, workHours, callHours, amountMinor } = summary;
@@ -36,7 +37,7 @@ export function ClientCard({
       ? "today"
       : date === addDaysIso(today, -1)
         ? "yesterday"
-        : `on ${formatDayMonth(date, today)}`;
+        : null;
   // Nothing new after the end date, but hours that are already there can be changed.
   const hasEnded = hasEndedBy(client, date) && dayWorkHours === 0;
 
@@ -46,41 +47,116 @@ export function ClientCard({
         <ClientThumbnail id={client.id} name={client.name} logoUrl={client.logo_url} />
         <Stack gap="0" className={styles.name}>
           <Card.Title>{client.name}</Card.Title>
-          <Text variant="muted">{describeBilling(summary, year, month)}</Text>
+          {loading && client.billing_model === "retainer_plus_hours" ? (
+            <LoadingText width={150} />
+          ) : (
+            <Text variant="muted">{describeBilling(summary, year, month)}</Text>
+          )}
         </Stack>
       </Stack>
 
-      <Stack gap="1">
-        <Stack direction="row" justify="between" align="baseline" gap="4" wrap>
-          <Text className={styles.hours}>{formatHours(workHours + callHours)} h</Text>
-          <Text className={styles.amount}>{formatMoneyShort(amountMinor, client.currency)}</Text>
+      {loading ? (
+        <LoadingMonth />
+      ) : (
+        <Stack gap="1">
+          <Stack direction="row" justify="between" align="baseline" gap="4" wrap>
+            <Text className={styles.hours}>{formatHours(workHours + callHours)} h</Text>
+            <Text className={styles.amount}>{formatMoneyShort(amountMinor, client.currency)}</Text>
+          </Stack>
+          <Text variant="muted" className={styles.numbers}>
+            {formatSplit(workHours, callHours)}
+          </Text>
         </Stack>
-        <Text variant="muted" className={styles.numbers}>
-          {formatSplit(workHours, callHours)}
-        </Text>
-      </Stack>
+      )}
 
       <Separator orientation="horizontal" />
 
-      <Stack direction="row" justify="between" align="center" gap="4">
-        <Stack gap="0">
-          <Text weight="medium">Work {dayName}</Text>
-          <Text variant="muted" className={styles.numbers}>
-            {dayCallHours > 0 ? `+ ${formatHours(dayCallHours)} h calls` : "No calls"}
-          </Text>
+      {loading ? (
+        <LoadingDay />
+      ) : (
+        <Stack direction="row" justify="between" align="center" gap="4">
+          <Stack gap="0">
+            <Text weight="medium">
+              Work{" "}
+              {dayName ?? (
+                <>
+                  <span className={styles.fullDay}>on {formatDayMonth(date, today)}</span>
+                  <span className={styles.shortDay}>on {formatDayMonth(date, today, "short")}</span>
+                </>
+              )}
+            </Text>
+            <Text variant="muted" className={styles.numbers}>
+              {dayCallHours > 0 ? `+ ${formatHours(dayCallHours)} h calls` : "No calls"}
+            </Text>
+          </Stack>
+          {hasEnded ? (
+            <Text variant="muted">Ended {formatDayMonth(client.end_date!, today)}</Text>
+          ) : (
+            <HoursStepper
+              key={date}
+              name={client.name}
+              hours={dayWorkHours}
+              onChange={onHoursChange}
+            />
+          )}
         </Stack>
-        {hasEnded ? (
-          <Text variant="muted">Ended {formatDayMonth(client.end_date!, today)}</Text>
-        ) : (
-          <HoursStepper
-            key={date}
-            name={client.name}
-            hours={dayWorkHours}
-            disabled={disabled}
-            onChange={onHoursChange}
-          />
-        )}
+      )}
+    </Card.Root>
+  );
+}
+
+function LoadingText({ width }: { width: number }) {
+  return (
+    <Text className={styles.loadingText}>
+      <Skeleton style={{ width }} />
+    </Text>
+  );
+}
+
+function LoadingMonth() {
+  return (
+    <Stack gap="1">
+      <Stack direction="row" justify="between" align="baseline" gap="4">
+        <Text className={`${styles.hours} ${styles.loadingText}`}>
+          <Skeleton style={{ width: 88 }} />
+        </Text>
+        <Text className={`${styles.amount} ${styles.loadingText}`}>
+          <Skeleton style={{ width: 104 }} />
+        </Text>
       </Stack>
+      <LoadingText width={132} />
+    </Stack>
+  );
+}
+
+function LoadingDay() {
+  return (
+    <Stack direction="row" justify="between" align="center" gap="4">
+      <Stack gap="0">
+        <LoadingText width={96} />
+        <LoadingText width={64} />
+      </Stack>
+      <Skeleton shape="box" className={styles.loadingInput} />
+    </Stack>
+  );
+}
+
+/** A card in the shape of a client's, while it isn't known which clients there are. */
+export function LoadingCard() {
+  return (
+    <Card.Root>
+      <Stack direction="row" gap="5" align="center">
+        <Skeleton shape="box" className={styles.loadingThumbnail} />
+        <Stack gap="0">
+          <Card.Title render={<span className={styles.loadingText} />}>
+            <Skeleton style={{ width: 120 }} />
+          </Card.Title>
+          <LoadingText width={150} />
+        </Stack>
+      </Stack>
+      <LoadingMonth />
+      <Separator orientation="horizontal" />
+      <LoadingDay />
     </Card.Root>
   );
 }

@@ -6,6 +6,11 @@ body {
   min-height: 100%;
 }
 
+/* Keeps Safari on iPhone from making some of the text larger by itself. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 ::selection {
   background: var(--sk-color-fg);
   color: var(--sk-color-surface);
@@ -24,13 +29,4 @@ input[type="number"]::-webkit-outer-spin-button {
 
 * {
   box-sizing: border-box;
-}
-
-/* The brand logo's paths are hardcoded black (auto-generated from the
-   source SVG — see lib/invoices/logo.ts), so invert it for legibility
-   under automatic dark mode instead of hand-editing the generated file. */
-@media (prefers-color-scheme: dark) {
-  .brand-logo {
-    filter: invert(1);
-  }
 }

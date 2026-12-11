@@ -91,11 +91,15 @@ export function dateToIso(date: Date): string {
 }
 
 /** "10 December", with the year when it isn't the year of `todayIsoDate`. */
-export function formatDayMonth(isoDate: string, todayIsoDate: string): string {
+export function formatDayMonth(
+  isoDate: string,
+  todayIsoDate: string,
+  monthStyle: "long" | "short" = "long",
+): string {
   const sameYear = isoDate.slice(0, 4) === todayIsoDate.slice(0, 4);
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
-    month: "long",
+    month: monthStyle,
     year: sameYear ? undefined : "numeric",
   }).format(isoToDate(isoDate));
 }

@@ -1,0 +1,4 @@
+/* Lines up with the menu's items. */
+.person {
+  padding: var(--sk-space-4);
+}
