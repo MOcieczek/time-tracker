@@ -28,7 +28,7 @@ Everything is on one page, `components/dashboard.tsx`: the month's totals, then 
 
 - **Hours save by themselves** (`components/use-autosave.ts`): shortly after they stop changing, each client and day on its own. A failed save goes back to the last saved hours and says so.
 - **Invoices** are created from a dialog that shows the amounts first, because creating one assigns its invoice number for good. `generateMonthInvoices` only touches the clients it's given.
-- **Clients**, past ones included, are in the Clients menu at the top right. The avatar next to it opens Company and Log out.
+- **Clients**, past ones included, are in the Clients menu at the top right. The avatar next to it opens Company, Calendar and Log out.
 - **Company details** (`company_details`, one row per user) are printed on the invoices. Without a row, creating invoices stops with a message. The logo on the PDF and "Skeptic" in its file name are fixed in the code.
 - **Wording**: always "client" in what people read, never "customer". The database column is still `customer_number`.
 - **Panels** (`components/side-panel.tsx`) are shared by the client and company forms. Help for a field goes in its `infoText` (an info icon), not under the field.
@@ -39,7 +39,10 @@ Everything is on one page, `components/dashboard.tsx`: the month's totals, then 
 
 Meeting hours from the user's Google Calendar count toward client hours automatically, without touching manual time entry.
 
-- **Source**: Google Calendar's private ICS feed URL (the "secret address" under calendar settings), not OAuth. Fetched server-side only, via `GOOGLE_CALENDAR_ICS_URL` (never exposed to the client or logged). `MY_EMAILS` lists the user's own addresses, excluded from attendee matching. `SUPABASE_SERVICE_ROLE_KEY` lets sync run with no logged-in session (cron, pre-invoice); the single user's id is resolved via `ALLOWED_EMAIL`. `CRON_SECRET` authorizes Vercel's own scheduled requests to the sync route.
+- **Source**: Google Calendar's secret iCal address, not OAuth. The user pastes it in the Calendar panel (avatar menu → Calendar, `components/calendar-form.tsx`); it's stored in `calendar_settings` (one row per user, owner-only RLS) and fetched server-side only. It's a secret: it's never sent to the browser (`getCalendarStatus` returns only how syncing is going) and never put in errors or logs. Only `https://calendar.google.com/calendar/ical/…/private-…/basic.ics` is accepted (`lib/calendar-sync/link.ts`), so the server can't be made to fetch anything else. A new link is tried before it's saved, then synced straight away. Removing it keeps the calls already added.
+- **"You" on an invite** is the login address (`ALLOWED_EMAIL`'s auth user), excluded from attendee matching and used to skip declined events. The panel shows it; it can't be changed yet.
+- **Status**: each sync writes `last_synced_at`, or `last_error`/`last_error_at` when it fails. A failed last try shows "New calls aren't being added" on the main page and a red notice in the panel. Creating invoices stops with a message while the calendar can't be read, so calls aren't left out silently; with no calendar connected it goes ahead.
+- **Env**: `SUPABASE_SERVICE_ROLE_KEY` lets sync run with no logged-in session (cron, pre-invoice); the single user is resolved via `ALLOWED_EMAIL`. `CRON_SECRET` authorizes Vercel's own scheduled requests to the sync route. `GOOGLE_CALENDAR_ICS_URL` and `MY_EMAILS` are no longer read. In local development only, `CALENDAR_FEED_URL_FOR_TESTS` makes sync read a made-up feed instead of Google.
 - **Matching order**, tried per occurrence:
   1. **Email** — an attendee or organizer address exactly matches a client's `emails` entry, or its domain matches a bare-domain entry (generic providers like gmail.com/outlook.com are skipped for domain matching; exact emails still count).
   2. **Title** — the client's name or an `aliases` entry appears as a whole-word match in the event title.

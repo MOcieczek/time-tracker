@@ -8,5 +8,5 @@ export async function GET(request: Request) {
   }
 
   const summary = await runCalendarSync();
-  return NextResponse.json(summary);
+  return NextResponse.json(summary ?? { skipped: "No calendar is connected." });
 }

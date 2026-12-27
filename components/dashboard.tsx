@@ -9,6 +9,7 @@ import {
   EmptyState,
   Heading,
   Icon,
+  Notice,
   Skeleton,
   Stack,
   Text,
@@ -22,12 +23,18 @@ import type { Tables } from "@/lib/database.types";
 import { formatMonthHeading, formatYearMonth, localDateIso, todayIso } from "@/lib/dates";
 import { formatHours, sumCalendarHours } from "@/lib/billing";
 import { formatAmounts, formatSplit, summarizeMonth } from "@/lib/month-summary";
-import { getMonthCalendarEvents, getMonthEntries, saveDayEntries } from "@/app/actions";
+import {
+  getMonthCalendarEvents,
+  getMonthEntries,
+  saveDayEntries,
+  type CalendarStatus,
+} from "@/app/actions";
 import { AccountMenu, type Account } from "@/components/account-menu";
 import { createClient } from "@/lib/supabase/client";
 import { ClientCard, LoadingCard } from "@/components/client-card";
 import { ClientForm } from "@/components/client-form";
 import { ClientsMenu } from "@/components/clients-menu";
+import { CalendarForm, lastGoodDay } from "@/components/calendar-form";
 import { CompanyForm } from "@/components/company-form";
 import { DayPicker } from "@/components/day-picker";
 import { InvoiceDialog } from "@/components/invoice-dialog";
@@ -42,6 +49,7 @@ type Company = Tables<"company_details">;
 type DashboardProps = {
   account: Account;
   initialCompany: Company | null;
+  initialCalendarStatus: CalendarStatus | null;
   initialClients: Client[];
   initialYear: number;
   initialMonth: number;
@@ -153,6 +161,7 @@ export function Dashboard(props: DashboardProps) {
 function MonthPage({
   account,
   initialCompany,
+  initialCalendarStatus,
   initialClients,
   initialYear,
   initialMonth,
@@ -164,6 +173,7 @@ function MonthPage({
   const autosave = useAutosave<number>();
   const [clients, setClients] = useState(initialClients);
   const [company, setCompany] = useState(initialCompany);
+  const [calendar, setCalendar] = useState(initialCalendarStatus);
   const [{ year, month }, setShownMonth] = useState({ year: initialYear, month: initialMonth });
   const [entriesByMonth, setEntriesByMonth] = useState(initialEntries);
   const [eventsByMonth, setEventsByMonth] = useState(initialCalendarEvents);
@@ -171,6 +181,7 @@ function MonthPage({
   const [date, setDate] = useState(today);
   const [editing, setEditing] = useState<Client | "new" | null>(null);
   const [isEditingCompany, setIsEditingCompany] = useState(false);
+  const [isEditingCalendar, setIsEditingCalendar] = useState(false);
   const [isInvoicing, setIsInvoicing] = useState(false);
 
   const monthKey = formatYearMonth(year, month);
@@ -261,10 +272,19 @@ function MonthPage({
     );
   }
 
-  /** Opens one panel at a time: a client, a new client, or the company. */
-  function openPanel(panel: Client | "new" | "company") {
+  /** Opens one panel at a time: a client, a new client, the company or the calendar. */
+  function openPanel(panel: Client | "new" | "company" | "calendar") {
     setIsEditingCompany(panel === "company");
-    setEditing(panel === "company" ? null : panel);
+    setIsEditingCalendar(panel === "calendar");
+    setEditing(panel === "company" || panel === "calendar" ? null : panel);
+  }
+
+  async function handleCalendarSaved(status: CalendarStatus | null) {
+    setCalendar(status);
+    setIsEditingCalendar(false);
+    // A new calendar adds its calls straight away.
+    const synced = await getMonthCalendarEvents(year, month).catch(() => null);
+    if (synced) setEventsByMonth((all) => ({ ...all, [monthKey]: synced }));
   }
 
   async function logOut() {
@@ -328,6 +348,7 @@ function MonthPage({
           <AccountMenu
             account={account}
             onOpenCompany={() => openPanel("company")}
+            onOpenCalendar={() => openPanel("calendar")}
             onLogOut={logOut}
           />
         </TopBar.Trailing>
@@ -335,6 +356,21 @@ function MonthPage({
 
       <Canvas render={<main />}>
         <section aria-label={monthTitle} aria-busy={isLoading} className={styles.month}>
+          {calendar?.failing ? (
+            <Notice variant="attention" title="New calls aren’t being added">
+              <Stack gap="4">
+                <Text>
+                  Your calendar hasn’t updated since {lastGoodDay(calendar)}, so this month’s
+                  hours may be too low.
+                </Text>
+                <div className={styles.noticeAction}>
+                  <Button variant="ghost" size="sm" onClick={() => openPanel("calendar")}>
+                    Open Calendar
+                  </Button>
+                </div>
+              </Stack>
+            </Notice>
+          ) : null}
           <Stack direction="row" justify="between" align="center" gap="4">
             <DayPicker date={date} today={today} onChange={(next) => void showDay(next)} />
             <Text variant="muted" role="status">
@@ -431,6 +467,15 @@ function MonthPage({
             setCompany(saved);
             setIsEditingCompany(false);
           }}
+        />
+      ) : null}
+
+      {isEditingCalendar ? (
+        <CalendarForm
+          status={calendar}
+          email={account.email}
+          onClose={() => setIsEditingCalendar(false)}
+          onSaved={(status) => void handleCalendarSaved(status)}
         />
       ) : null}
 

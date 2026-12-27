@@ -70,6 +70,36 @@ export type Database = {
           },
         ]
       }
+      calendar_settings: {
+        Row: {
+          created_at: string
+          ics_url: string
+          last_error: string | null
+          last_error_at: string | null
+          last_synced_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ics_url: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_synced_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ics_url?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_synced_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           address_line1: string | null

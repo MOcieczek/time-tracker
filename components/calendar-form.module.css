@@ -1,0 +1,42 @@
+/* Like a field's label, with its info button. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  color: var(--sk-color-fg-muted);
+}
+
+.info {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  border-radius: var(--sk-radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* A bigger target than the icon. */
+.info::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sk-space-2) * -1);
+}
+
+.infoText.infoText {
+  max-width: 280px;
+  padding: var(--sk-space-4) var(--sk-space-5);
+  font: var(--sk-typography-body);
+  color: var(--sk-color-fg);
+}
+
+/* Shown, not edited. */
+.locked.locked {
+  color: var(--sk-color-fg-disabled);
+}
+
+/* The ghost button's text lines up with the text above it: its padding and border. */
+.link {
+  margin-inline-start: calc(-1 * var(--sk-space-6) - 1px);
+}

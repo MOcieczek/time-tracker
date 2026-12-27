@@ -17,10 +17,10 @@ export function createServiceClient() {
   });
 }
 
-/** Resolves the single app user's id (there's only ever one). */
-export async function getSingleUserId(
+/** Resolves the single app user (there's only ever one). */
+export async function getSingleUser(
   supabase: ReturnType<typeof createServiceClient>,
-): Promise<string> {
+): Promise<{ id: string; email: string }> {
   const allowedEmail = process.env.ALLOWED_EMAIL;
   if (!allowedEmail) throw new Error("ALLOWED_EMAIL is not set");
 
@@ -30,5 +30,5 @@ export async function getSingleUserId(
     (u) => u.email?.toLowerCase() === allowedEmail.toLowerCase(),
   );
   if (!user) throw new Error(`No auth user found for ${allowedEmail}`);
-  return user.id;
+  return { id: user.id, email: user.email ?? allowedEmail };
 }

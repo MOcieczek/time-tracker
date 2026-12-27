@@ -114,3 +114,21 @@ export function formatDayTitle(isoDate: string, todayIsoDate: string): string {
         : new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(isoToDate(isoDate));
   return `${day}, ${formatDayMonth(isoDate, todayIsoDate)}`;
 }
+
+/** When something last happened, like "today at 06:00" or "8 December at 06:00". */
+export function formatWhen(date: Date, timeZone: string = TIMEZONE): string {
+  const time = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  }).format(date);
+  const day = localDateIso(date, timeZone);
+  const today = todayIso(timeZone);
+  const label =
+    day === today
+      ? "today"
+      : day === addDaysIso(today, -1)
+        ? "yesterday"
+        : formatDayMonth(day, today);
+  return `${label} at ${time}`;
+}

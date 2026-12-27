@@ -1,4 +1,4 @@
-import { createServiceClient, getSingleUserId } from "@/lib/supabase/service";
+import { createServiceClient, getSingleUser } from "@/lib/supabase/service";
 import { hasEndedBy } from "@/lib/billing";
 import { addMonths, currentYearMonth, localDateIso, localYearMonth, monthBounds } from "@/lib/dates";
 import { fetchAndExpandOccurrences } from "./fetch-and-expand";
@@ -38,14 +38,72 @@ export type SyncSummary = {
   skippedNoMatch: number;
 };
 
-export async function runCalendarSync(): Promise<SyncSummary> {
+type Service = ReturnType<typeof createServiceClient>;
+
+/**
+ * Adds the calls in the user's calendar to their clients' hours, and notes how it went.
+ * Returns null when no calendar is connected: there's nothing to do.
+ */
+export async function runCalendarSync(): Promise<SyncSummary | null> {
   const supabase = createServiceClient();
-  const userId = await getSingleUserId(supabase);
+  const user = await getSingleUser(supabase);
+
+  const { data: settings, error: settingsError } = await supabase
+    .from("calendar_settings")
+    .select("ics_url")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (settingsError) throw settingsError;
+  if (!settings) return null;
+
+  try {
+    const summary = await syncCalls(supabase, user, settings.ics_url);
+    await noteOutcome(supabase, user.id, settings.ics_url, {
+      last_synced_at: new Date().toISOString(),
+      last_error: null,
+      last_error_at: null,
+    });
+    return summary;
+  } catch (error) {
+    // Never the link itself: it's a secret, and errors are shown and logged.
+    const message = (error instanceof Error ? error.message : String(error)).replaceAll(
+      settings.ics_url,
+      "[calendar link]",
+    );
+    await noteOutcome(supabase, user.id, settings.ics_url, {
+      last_error: message,
+      last_error_at: new Date().toISOString(),
+    });
+    throw new Error(message);
+  }
+}
+
+/** Notes how a sync went, unless the link was changed or removed meanwhile. */
+async function noteOutcome(
+  supabase: Service,
+  userId: string,
+  feedUrl: string,
+  outcome: { last_synced_at?: string; last_error: string | null; last_error_at: string | null },
+) {
+  const { error } = await supabase
+    .from("calendar_settings")
+    .update(outcome)
+    .eq("user_id", userId)
+    .eq("ics_url", feedUrl);
+  if (error) throw error;
+}
+
+async function syncCalls(
+  supabase: Service,
+  user: { id: string; email: string },
+  feedUrl: string,
+): Promise<SyncSummary> {
+  const userId = user.id;
   const { afterDate, beforeDate, months } = syncWindow();
 
   const [{ data: clients, error: clientsError }, occurrences] = await Promise.all([
     supabase.from("clients").select("*").eq("user_id", userId),
-    fetchAndExpandOccurrences(afterDate, beforeDate),
+    fetchAndExpandOccurrences(feedUrl, user.email, afterDate, beforeDate),
   ]);
   if (clientsError) throw clientsError;
 

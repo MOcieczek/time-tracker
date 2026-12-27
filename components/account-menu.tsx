@@ -1,6 +1,6 @@
 "use client";
 
-import { Building, LogOut } from "iconoir-react";
+import { Building, Calendar, LogOut } from "iconoir-react";
 import { Avatar, Button, Icon, Menu, Stack, Text } from "@skeptic-ds/ui";
 import { colorFor, initialsOf } from "@/lib/identity";
 import styles from "@/components/account-menu.module.css";
@@ -12,14 +12,16 @@ export type Account = {
   imageUrl: string | null;
 };
 
-/** The logged-in person, with their company details and logging out. */
+/** The logged-in person, with their company details, their calendar and logging out. */
 export function AccountMenu({
   account,
   onOpenCompany,
+  onOpenCalendar,
   onLogOut,
 }: {
   account: Account;
   onOpenCompany: () => void;
+  onOpenCalendar: () => void;
   onLogOut: () => void;
 }) {
   const { email, name, imageUrl } = account;
@@ -50,6 +52,12 @@ export function AccountMenu({
                 <Building />
               </Icon>
               Company
+            </Menu.Item>
+            <Menu.Item onClick={onOpenCalendar}>
+              <Icon size="sm">
+                <Calendar />
+              </Icon>
+              Calendar
             </Menu.Item>
             <Menu.Item onClick={onLogOut}>
               <Icon size="sm">

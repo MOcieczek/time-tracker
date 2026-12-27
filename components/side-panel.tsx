@@ -10,6 +10,8 @@ export function SidePanel({
   title,
   error,
   isSaving,
+  saveLabel = "Save",
+  savingLabel = "Saving…",
   onClose,
   onSave,
   children,
@@ -17,6 +19,10 @@ export function SidePanel({
   title: string;
   error: string | null;
   isSaving: boolean;
+  /** What the main button says. @default "Save" */
+  saveLabel?: string;
+  /** What it says while saving. @default "Saving…" */
+  savingLabel?: string;
   onClose: () => void;
   onSave: () => void;
   children: ReactNode;
@@ -63,7 +69,7 @@ export function SidePanel({
           <Stack direction="row" justify="end" gap="2" className={styles.footer}>
             <Drawer.Close render={<Button variant="secondary">Cancel</Button>} />
             <Button type="submit" form={`${id}-form`} disabled={isSaving}>
-              {isSaving ? "Saving…" : "Save"}
+              {isSaving ? savingLabel : saveLabel}
             </Button>
           </Stack>
         </Drawer.Popup>

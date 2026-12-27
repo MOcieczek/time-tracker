@@ -9,15 +9,6 @@ export type NormalizedOccurrence = {
   attendeeEmails: string[];
 };
 
-function myEmails(): Set<string> {
-  return new Set(
-    (process.env.MY_EMAILS ?? "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean),
-  );
-}
-
 function emailFromUri(uri: string | null | undefined): string | null {
   if (!uri) return null;
   const match = /^mailto:(.+)$/i.exec(uri.trim());
@@ -51,25 +42,42 @@ function participantEmails(item: ICAL.Event, mine: Set<string>): string[] {
   return [...emails];
 }
 
+const FEED_TIMEOUT_MS = 15_000;
+
+/** Reads a calendar's iCal file. Throws when Google doesn't hand one over. */
+export async function fetchFeed(feedUrl: string): Promise<string> {
+  // Local tests only: reads a made-up calendar instead of Google. Ignored on Vercel.
+  const testFeed =
+    process.env.NODE_ENV === "development" ? process.env.CALENDAR_FEED_URL_FOR_TESTS : undefined;
+  const response = await fetch(testFeed || feedUrl, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`Google answered ${response.status}`);
+  }
+  const ics = await response.text();
+  if (!ics.trimStart().startsWith("BEGIN:VCALENDAR")) {
+    throw new Error("Google didn't send a calendar");
+  }
+  return ics;
+}
+
 /**
  * Fetches the private ICS feed and expands it into individual, already-filtered
  * occurrences between `afterDate` and `beforeDate` (inclusive-ish, per ical-expander).
  * Recurrence exceptions (moved/edited/cancelled single instances) and EXDATE-excluded
  * occurrences are already resolved by ical-expander; this only filters out all-day,
- * cancelled, and declined-by-me events.
+ * cancelled, and declined-by-me events. `myEmail` is the user's own address: the guest
+ * who is them, never matched to a client.
  */
 export async function fetchAndExpandOccurrences(
+  feedUrl: string,
+  myEmail: string,
   afterDate: Date,
   beforeDate: Date,
 ): Promise<NormalizedOccurrence[]> {
-  const feedUrl = process.env.GOOGLE_CALENDAR_ICS_URL;
-  if (!feedUrl) throw new Error("GOOGLE_CALENDAR_ICS_URL is not set");
-
-  const response = await fetch(feedUrl);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch calendar feed: ${response.status}`);
-  }
-  const ics = await response.text();
+  const ics = await fetchFeed(feedUrl);
 
   const expander = new IcalExpander({ ics, maxIterations: 5000 });
   const { events, occurrences } = expander.between(afterDate, beforeDate);
@@ -79,7 +87,7 @@ export async function fetchAndExpandOccurrences(
     ...occurrences,
   ];
 
-  const mine = myEmails();
+  const mine = new Set([myEmail.trim().toLowerCase()].filter(Boolean));
   const normalized: NormalizedOccurrence[] = [];
 
   for (const { item, startDate, endDate } of combined) {

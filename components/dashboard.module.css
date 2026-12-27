@@ -32,6 +32,11 @@
   align-self: flex-start;
 }
 
+/* The ghost button's text lines up with the text above it: its padding and border. */
+.noticeAction {
+  margin-inline-start: calc(-1 * var(--sk-space-5) - 1px);
+}
+
 /* Keeps both lines at their full height: as plain blocks, their margins would merge. */
 .loadingSentence {
   display: flex;

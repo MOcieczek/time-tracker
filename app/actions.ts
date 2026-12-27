@@ -18,6 +18,8 @@ import {
 } from "@/lib/billing";
 import { renderInvoicePdf } from "@/lib/invoices/generate";
 import { runCalendarSync } from "@/lib/calendar-sync/run-sync";
+import { fetchFeed } from "@/lib/calendar-sync/fetch-and-expand";
+import { isSecretGoogleLink } from "@/lib/calendar-sync/link";
 import type { Tables, TablesInsert } from "@/lib/database.types";
 
 export type ActionResult<T> =
@@ -293,6 +295,91 @@ export async function saveCompany(
   return { ok: true, data };
 }
 
+/**
+ * How the calendar connection is doing. Never the link itself: it's a secret, and
+ * stays on the server.
+ */
+export type CalendarStatus = {
+  /** When calls were last added. Null until the first update. */
+  lastSyncedAt: string | null;
+  /** When it was connected, for a link that has never worked. */
+  connectedAt: string;
+  /** The last try failed: new calls aren't being added. */
+  failing: boolean;
+};
+
+export async function getCalendarStatus(): Promise<CalendarStatus | null> {
+  const supabase = await createSupabaseClient();
+  const { data, error } = await supabase
+    .from("calendar_settings")
+    .select("last_synced_at, last_error_at, created_at")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    lastSyncedAt: data.last_synced_at,
+    connectedAt: data.created_at,
+    failing: data.last_error_at !== null,
+  };
+}
+
+/**
+ * Connects a new calendar link, or removes the saved one. A new link is tried before
+ * it's saved, then the calls in it are added straight away. Calls already added stay
+ * when the link is removed.
+ */
+export async function saveCalendar(input: {
+  link: string;
+  remove: boolean;
+}): Promise<ActionResult<CalendarStatus | null>> {
+  const link = input.link.trim();
+  const supabase = await createSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "You're logged out. Log in and try again." };
+
+  if (!link) {
+    if (input.remove) {
+      const { error } = await supabase.from("calendar_settings").delete().eq("user_id", user.id);
+      if (error) return { ok: false, error: "Couldn't remove the calendar link. Try again." };
+      return { ok: true, data: null };
+    }
+    return { ok: true, data: await getCalendarStatus() };
+  }
+
+  if (!isSecretGoogleLink(link)) {
+    return { ok: false, error: "This isn't the secret address. It ends in “basic.ics”." };
+  }
+  try {
+    await fetchFeed(link);
+  } catch {
+    return {
+      ok: false,
+      error: "Google didn't accept this link. Copy the secret address again, and paste it.",
+    };
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("calendar_settings").upsert(
+    {
+      user_id: user.id,
+      ics_url: link,
+      last_synced_at: null,
+      last_error: null,
+      last_error_at: null,
+      created_at: now,
+      updated_at: now,
+    },
+    { onConflict: "user_id" },
+  );
+  if (error) return { ok: false, error: "Couldn't save the calendar link. Try again." };
+
+  // Saved either way: a failed first update shows in the panel, and is tried again daily.
+  await runCalendarSync().catch(() => null);
+  return { ok: true, data: await getCalendarStatus() };
+}
+
 const SITE_ICON_FETCH_TIMEOUT_MS = 8000;
 
 function isPrivateHost(hostname: string): boolean {
@@ -501,10 +588,11 @@ export async function generateMonthInvoices(
 
   try {
     await runCalendarSync();
-  } catch (error) {
+  } catch {
     return {
       ok: false,
-      error: `Calendar sync failed: ${error instanceof Error ? error.message : String(error)}`,
+      error:
+        "Couldn't read your calendar, so calls could be missing from the invoices. Open Calendar from the menu in the top right corner.",
     };
   }
 
