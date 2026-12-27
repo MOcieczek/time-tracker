@@ -27,7 +27,7 @@ The login form never says whether an address has an account: after asking for a 
 Everything is on one page, `components/dashboard.tsx`: the month's totals, then a card per client with hours for the chosen day. One date button at the top picks the day, and the month's totals follow it.
 
 - **Hours save by themselves** (`components/use-autosave.ts`): shortly after they stop changing, each client and day on its own. A failed save goes back to the last saved hours and says so.
-- **Invoices** are created from a dialog that shows the amounts first, because creating one assigns its invoice number for good. `generateMonthInvoices` only touches the clients it's given.
+- **Invoices** are created from a dialog that shows the amounts first, because creating one assigns its invoice number for good. Creating it again keeps the number, but dates it that day and recomputes the due date and amounts. `generateMonthInvoices` only touches the clients it's given.
 - **Clients**, past ones included, are in the Clients menu at the top right. The avatar next to it opens Company, Calendar and Log out.
 - **Company details** (`company_details`, one row per user) are printed on the invoices. Without a row, creating invoices stops with a message. The logo on the PDF and "Skeptic" in its file name are fixed in the code.
 - **Wording**: always "client" in what people read, never "customer". The database column is still `customer_number`.

@@ -565,11 +565,10 @@ function vatLabelFor(vatTreatment: Tables<"clients">["vat_treatment"]): string |
 }
 
 /**
- * The invoice number (and issue/due dates) for a given client+month is
- * assigned once and never changes, so re-downloading always produces the
- * same invoice identity. The amounts and line items are NOT frozen — each
- * generation recomputes them from the current hours and client details, so
- * adding more hours after the fact and re-exporting reflects the update.
+ * The invoice number for a given client+month is assigned once and never
+ * changes. Everything else is NOT frozen: each generation is dated the day it's
+ * made, with the due date counted from there, and recomputes the amounts and
+ * line items from the current hours and client details.
  *
  * Only the given clients are invoiced; invoices of other clients are untouched.
  */
@@ -677,15 +676,12 @@ export async function generateMonthInvoices(
     };
 
     let invoiceNumber: number;
-    let issueDate: string;
-    let dueDate: string;
-    let paymentTermsDays: number;
+    const issueDate = today;
+    const paymentTermsDays = client.payment_terms_days;
+    const dueDate = addDaysIso(issueDate, paymentTermsDays);
 
     if (existing) {
       invoiceNumber = existing.invoice_number;
-      issueDate = existing.issue_date;
-      dueDate = existing.due_date;
-      paymentTermsDays = existing.payment_terms_days;
 
       const { error: updateError } = await supabase
         .from("invoices")
@@ -697,6 +693,9 @@ export async function generateMonthInvoices(
           total_minor: breakdown.totalMinor,
           lines: breakdown.lines,
           buyer,
+          issue_date: issueDate,
+          due_date: dueDate,
+          payment_terms_days: paymentTermsDays,
         })
         .eq("id", existing.id);
       if (updateError) return { ok: false, error: updateError.message };
@@ -712,9 +711,6 @@ export async function generateMonthInvoices(
       }
 
       invoiceNumber = newInvoiceNumber;
-      issueDate = today;
-      dueDate = addDaysIso(today, client.payment_terms_days);
-      paymentTermsDays = client.payment_terms_days;
 
       const { error: insertError } = await supabase.from("invoices").insert({
         client_id: client.id,

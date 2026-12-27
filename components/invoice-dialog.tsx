@@ -114,7 +114,7 @@ export function InvoiceDialog({
 
           {isMonthOver ? null : (
             <Notice variant="info" title={`${monthName} isn’t over yet`}>
-              If you log more time, create the invoices again. They keep their numbers.
+              If you log more time, create the invoices again. They keep their numbers and get that day’s date.
             </Notice>
           )}
 
