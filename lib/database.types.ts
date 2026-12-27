@@ -777,7 +777,7 @@ export type Database = {
     Enums: {
       billing_model: "hourly" | "retainer" | "retainer_hours"
       client_billing_model: "hourly" | "retainer" | "retainer_plus_hours"
-      currency_code: "SEK" | "EUR" | "USD"
+      currency_code: "SEK" | "EUR" | "USD" | "GBP"
       invoice_status: "draft" | "approved" | "sent" | "paid"
       line_item_kind: "retainer" | "hours" | "custom"
       send_status: "queued" | "sent" | "failed"
@@ -911,7 +911,7 @@ export const Constants = {
     Enums: {
       billing_model: ["hourly", "retainer", "retainer_hours"],
       client_billing_model: ["hourly", "retainer", "retainer_plus_hours"],
-      currency_code: ["SEK", "EUR", "USD"],
+      currency_code: ["SEK", "EUR", "USD", "GBP"],
       invoice_status: ["draft", "approved", "sent", "paid"],
       line_item_kind: ["retainer", "hours", "custom"],
       send_status: ["queued", "sent", "failed"],

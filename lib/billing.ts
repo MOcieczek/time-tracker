@@ -7,6 +7,7 @@ const FRACTION_DIGITS: Record<string, number> = {
   SEK: 2,
   EUR: 2,
   USD: 2,
+  GBP: 2,
 };
 
 /** hours * hourly_rate_minor, rounded half-up to the nearest minor unit. */
@@ -121,7 +122,7 @@ export function computeClientAmountMinor(
 export function formatMoney(minor: number, currency: string): string {
   const digits = FRACTION_DIGITS[currency] ?? 2;
   const major = minor / 10 ** digits;
-  const locale = currency === "USD" ? "en-US" : "sv-SE";
+  const locale = currency === "USD" || currency === "GBP" ? "en-US" : "sv-SE";
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,

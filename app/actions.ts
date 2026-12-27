@@ -97,7 +97,7 @@ export type ClientFormInput = {
   /** Empty while the client is ongoing. */
   endDateInput: string;
   billingModel: "hourly" | "retainer" | "retainer_plus_hours";
-  currency: "SEK" | "EUR" | "USD";
+  currency: "SEK" | "EUR" | "USD" | "GBP";
   hourlyRateInput: string;
   monthlyRetainerInput: string;
   includedHoursInput: string;

@@ -43,6 +43,7 @@ const CURRENCIES: { label: string; value: Client["currency"] }[] = [
   { label: "SEK", value: "SEK" },
   { label: "EUR", value: "EUR" },
   { label: "USD", value: "USD" },
+  { label: "GBP", value: "GBP" },
 ];
 
 const VAT_TREATMENTS: { label: string; value: VatTreatment }[] = [
